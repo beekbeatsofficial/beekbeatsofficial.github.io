@@ -355,7 +355,7 @@ $('#links-grid').innerHTML=LK.map(([n,s,u])=>`<a class="lk" href="${u}" target="
 
 // modal (2-click YouTube privacy)
 let ytOK=false;try{ytOK=sessionStorage.yt==='1'}catch(e){}
-function openB(i){const b=B[i];
+function openB(i){const b=B[i];window.gcEvent?.('play-'+slug(b),1);
   const embed=()=>{$('#vid').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.yt}?autoplay=1&rel=0" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen title="${esc(b.n)}"></iframe>`};
   if(ytOK)embed();else{$('#vid').innerHTML=`<div class="consent" style="background-image:url(${b.c})"><div><div class="kicker">${esc(b.a)} Type Beat</div><h4 class="display" style="font-size:2.6rem;margin:.2em 0">${esc(b.n)}</h4><p>The player is loaded from YouTube. By clicking play, data is sent to Google/YouTube (privacy-enhanced mode). <a href="datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn red" id="ok">▶ Play on YouTube</button></div></div>`;
     $('#ok').onclick=()=>{ytOK=true;try{sessionStorage.yt='1'}catch(e){};embed()}}
@@ -369,6 +369,15 @@ $('#mx').onclick=close;$('#md').onclick=e=>{if(e.target.id=='md')close()};addEve
 // reveal
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+<script>
+{ // anonymous page/event counter (GoatCounter, no cookies, no device access)
+  const gc=(p,e)=>{try{if(location.hostname!=='beekbeats.de')return;const q=new URLSearchParams({p,rnd:Math.random().toString(36).slice(2)});if(e)q.set('e','true');else if(document.referrer)q.set('r',document.referrer);new Image().src='https://beekbeats.goatcounter.com/count?'+q}catch(x){}};
+  gc(location.pathname);
+  document.addEventListener('click',ev=>{const a=ev.target.closest('a[href],button');if(!a)return;const h=a.getAttribute('href')||'';const t=(a.dataset.gc||'');
+    if(t)gc(t,1);else if(/beatstars\.com\/beat\//.test(h))gc('lease'+location.pathname.replace(/\/$/,'')+'-'+h.split('/').pop(),1);else if(/^https?:/.test(h)&&!h.includes('beekbeats.de'))gc('out-'+new URL(h).hostname.replace(/^www\./,''),1)},true);
+  window.gcEvent=gc;
+}
 </script>
 </body>
 </html>

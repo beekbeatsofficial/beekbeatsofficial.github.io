@@ -84,7 +84,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="meta"><span class="pill r">{{STYLE}}</span><span class="pill">{{BPM}} BPM</span><span class="pill">{{KEY}}</span><span class="pill">Prod. BeeK</span></div>
       <p>{{SOUND}} A {{STYLE}} beat in the style of {{ARTIST}}, made for late-night, emotional records.</p>
       <div class="row"><a class="btn red" href="{{LEASE}}" target="_blank" rel="noopener">Lease from $20</a><a class="btn" href="{{LEASE}}" target="_blank" rel="noopener">Free tagged download</a></div>
-      <div class="player" id="pl"><div class="ph"><div class="kicker">Listen</div><p>The player is loaded from YouTube. By clicking play, data is sent to Google/YouTube (privacy-enhanced mode). <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn" id="play" type="button">▶ Play on YouTube</button></div></div>
+      <div class="player" id="pl"><div class="ph"><div class="kicker">Listen</div><p>The player is loaded from YouTube. By clicking play, data is sent to Google/YouTube (privacy-enhanced mode). <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn" id="play" type="button" data-gc="play-page-{{NAME}}">▶ Play on YouTube</button></div></div>
     </div>
   </div>
 
@@ -116,6 +116,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     try { sessionStorage.yt = '1'; } catch (e) {}
     document.getElementById('pl').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?autoplay=1&rel=0" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen title="Player"></iframe>';
   });
+}
+</script>
+<script>
+{ // anonymous page/event counter (GoatCounter, no cookies, no device access)
+  const gc=(p,e)=>{try{if(location.hostname!=='beekbeats.de')return;const q=new URLSearchParams({p,rnd:Math.random().toString(36).slice(2)});if(e)q.set('e','true');else if(document.referrer)q.set('r',document.referrer);new Image().src='https://beekbeats.goatcounter.com/count?'+q}catch(x){}};
+  gc(location.pathname);
+  document.addEventListener('click',ev=>{const a=ev.target.closest('a[href],button');if(!a)return;const h=a.getAttribute('href')||'';const t=(a.dataset.gc||'');
+    if(t)gc(t,1);else if(/beatstars\.com\/beat\//.test(h))gc('lease'+location.pathname.replace(/\/$/,'')+'-'+h.split('/').pop(),1);else if(/^https?:/.test(h)&&!h.includes('beekbeats.de'))gc('out-'+new URL(h).hostname.replace(/^www\./,''),1)},true);
+  window.gcEvent=gc;
 }
 </script>
 </body>
