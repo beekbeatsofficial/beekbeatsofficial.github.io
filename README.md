@@ -1,2 +1,3 @@
-# beekbeatsofficial.github.io
-BeeKBeats – official website
+# BeeKBeats
+
+Official website: https://beekbeats.de
