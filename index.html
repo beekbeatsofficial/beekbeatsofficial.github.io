@@ -244,10 +244,11 @@ footer a:hover{color:var(--tx)}
 <script src="beats.js"></script>
 <script>
 const B=window.BEATS, $=s=>document.querySelector(s), RELEASE_H=18;
-const rel=b=>{const [y,m,d]=b.d.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,RELEASE_H-1))}; // 18:00 CET = 17:00 UTC
+const berOff=(y,m,d)=>{try{const t=new Date(Date.UTC(y,m-1,d,12)).toLocaleString('en-US',{timeZone:'Europe/Berlin',timeZoneName:'shortOffset'});const x=t.match(/GMT([+-]\d+)/);return x?+x[1]:1}catch(e){return 1}};
+const rel=b=>{const [y,m,d]=b.d.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,RELEASE_H-berOff(y,m,d)))}; // 18:00 Berlin (CET/CEST)
 const now=()=>new Date();
-const live=B.filter(b=>rel(b)<=now()).sort((a,b)=>rel(b)-rel(a));
-const soon=B.filter(b=>rel(b)>now()).sort((a,b)=>rel(a)-rel(b));
+let live=B.filter(b=>rel(b)<=now()).sort((a,b)=>rel(b)-rel(a));
+let soon=B.filter(b=>rel(b)>now()).sort((a,b)=>rel(a)-rel(b));
 const fmt=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('#yr').textContent=new Date().getFullYear();
@@ -258,17 +259,19 @@ const mqTxt=['Leases from $20','<i>✦</i>','Buy 2 get 1 free','<i>✦</i>','Buy
 $('#mq').innerHTML=mqTxt+mqTxt;
 
 // next drop
-function tick(){const n=soon.find(b=>rel(b)>now());const el=$('#next');if(!n){el.hidden=true;return}
+function tick(){if(soon.length&&rel(soon[0])<=now()){live=B.filter(b=>rel(b)<=now()).sort((a,b)=>rel(b)-rel(a));soon=B.filter(b=>rel(b)>now()).sort((a,b)=>rel(a)-rel(b));feat();render()}
+  const n=soon.find(b=>rel(b)>now());const el=$('#next');if(!n){el.hidden=true;return}
   const ms=rel(n)-now(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3),p=v=>String(v).padStart(2,'0');
   el.hidden=false;el.innerHTML=`<img src="${n.c}" alt="" style="filter:blur(6px) brightness(.6)"><div><small>Next drop</small><b>${esc(n.a)} Type Beat</b></div><div class="cd">${p(h)}:${p(m)}:${p(s)}</div>`}
-tick();setInterval(tick,1000);
+
 
 // featured
-const f=live[0];
+function feat(){const f=live[0];
 if(f){$('#feat').innerHTML=`<div class="art cv" data-i="${B.indexOf(f)}"><img src="${f.c}" alt="${esc(f.n)} cover"><div class="play" style="opacity:1;transform:none"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div></div>
   <div><div class="kicker">Latest drop · ${fmt(rel(f))}</div><h3 class="display">${esc(f.n)}</h3>
   <div class="meta"><span class="pill r">${esc(f.a)} Type Beat</span><span class="pill">${f.bpm} BPM</span><span class="pill">${esc(f.k)}</span><span class="pill">${esc(f.t)}</span></div>
-  <p>${esc(f.s)}</p><div class="row" style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap"><a class="btn red" href="${f.u}" target="_blank" rel="noopener">Lease from $20</a><button class="btn" data-i="${B.indexOf(f)}">▶ Listen</button></div></div>`}
+  <p>${esc(f.s)}</p><div class="row" style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap"><a class="btn red" href="${f.u}" target="_blank" rel="noopener">Lease from $20</a><button class="btn" data-i="${B.indexOf(f)}">▶ Listen</button></div></div>`}}
+feat();
 
 // filters
 const artists=[...new Set(B.map(b=>b.a))].sort((a,b)=>B.filter(x=>x.a==b).length-B.filter(x=>x.a==a).length);
@@ -288,6 +291,7 @@ function render(){const q=$('#q').value.trim().toLowerCase();
   $('#grid').innerHTML=L.map(b=>card(b,false)).join('')+S.map(b=>card(b,true)).join('')||'<p style="color:var(--mu)">No beats found.</p>';
   $('#count').textContent=`${live.length} beats out now · ${soon.length} dropping soon`}
 render();
+tick();setInterval(tick,1000);
 
 // links
 const LK=[['BeatStars','Beat store · leases','https://www.beatstars.com/beekbeats'],['Airbit','Beat store','https://airbit.com/beekbeatsofficial'],['YouTube','Type beats','https://www.youtube.com/@beekbeats'],['Instagram','@beekbeats','https://www.instagram.com/beekbeats'],['TikTok','@beekbeats','https://www.tiktok.com/@beekbeats'],['SoundCloud','beekbeatsofficial','https://soundcloud.com/beekbeatsofficial'],['Audiomack','Stream free','https://audiomack.com/beekbeats'],['BandLab','beekbeats','https://www.bandlab.com/beekbeats'],['Linktree','All links','https://linktr.ee/BeeKBeats']];
