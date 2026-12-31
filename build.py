@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Builds the BeeKBeats site into _site/.
+"""Builds the multilingual BeeKBeats site into _site/.
 
-- copies the static files
-- writes beats.js from beats.json
-- creates one page per RELEASED beat: /beats/<slug>/index.html
-- writes sitemap.xml and robots.txt
+Languages: EN at /, DE/FR/ES/IT/RU under /de/ /fr/ /es/ /it/ /ru/ (texts in i18n.py).
+Per language:
+  /                      home (from index.html)
+  /beats/<slug>/         one page per RELEASED beat
+  /type-beats/           artist overview
+  /type-beats/<artist>/  one page per artist with released beats
+  /<guide-slug>/         license guide
+Plus beats.js, sitemap.xml (with hreflang alternates) and robots.txt.
 
 Release time: 18:00 Europe/Berlin on the beat's date (field "d").
 Runs on every push and daily via .github/workflows/pages.yml.
@@ -14,12 +18,18 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import i18n as I
+
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE = "https://beekbeats.de"
 TZ = ZoneInfo("Europe/Berlin")
-STATIC = ["index.html", "impressum.html", "datenschutz.html", "legal.css", "hero.jpg",
-          "og.jpg", "CNAME", "fonts", "covers"]
+STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers"]
+RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
+JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
+          "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
+          "l_all", "consent", "play_yt", "free_dl", "copied", "all_chip"]
+IG = '<a href="https://www.instagram.com/beekbeats" target="_blank" rel="noopener" style="text-decoration:underline">@beekbeats</a>'
 
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -35,10 +45,136 @@ def release(b):
     return datetime(y, m, d, 18, 0, tzinfo=TZ)
 
 
+def fill(tpl, d):
+    for k, v in d.items():
+        tpl = tpl.replace("{{" + k + "}}", str(v))
+    left = re.findall(r"\{\{[A-Za-z0-9_]+\}\}", tpl)
+    assert not left, left[:5]
+    return tpl
+
+
+def ui(lang):
+    u = I.UI[lang]
+    out = {k: (v if k in RAW else e(v)) for k, v in u.items()}
+    out["a5"] = u["a5"].replace("{ig}", IG)
+    return out
+
+
+def ld(obj):
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+
+# ---------- language plumbing ----------
+LANGCSS = """
+.lang{position:relative;margin-right:10px}
+.lang summary{list-style:none;cursor:pointer;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:999px;display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:var(--mu);user-select:none}
+.lang summary::-webkit-details-marker{display:none}
+.lang summary:hover,.lang[open] summary,.lang summary:focus-visible{color:#fff;border-color:var(--tx)}
+.lang summary svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.lm{position:absolute;right:0;top:40px;background:#141416;border:1px solid var(--line);border-radius:14px;padding:6px;min-width:170px;display:grid;box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:60}
+.lm a{padding:9px 12px;border-radius:9px;font-size:.88rem;display:flex;justify-content:space-between;gap:14px;color:var(--tx)}
+.lm a:hover,.lm a:focus-visible{background:#1f1f23}.lm a small{color:var(--mu);font-weight:700}.lm a[aria-current] {color:var(--ac)}
+.sug{position:fixed;left:18px;bottom:18px;z-index:110;display:flex;align-items:center;gap:4px;background:#141416;border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);font-size:.85rem;font-weight:700;max-width:calc(100vw - 36px)}
+.sug[hidden]{display:none}
+@media(max-width:640px){.lang{margin-left:auto;margin-right:8px}.hd .lang~.btn{margin-left:0}}
+.sug a{color:var(--tx)}.sug a:hover{color:var(--ac)}.sug button{background:none;border:0;color:var(--mu);font-size:1.3rem;width:34px;height:34px;cursor:pointer}
+"""
+GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
+
+
+def hreflang(paths):
+    out = [f'<link rel="alternate" hreflang="{l}" href="{SITE}{paths[l]}">' for l in I.LANGS]
+    out.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}{paths["en"]}">')
+    return "\n".join(out)
+
+
+def langsw(lang, paths):
+    links = "".join(
+        f'<a href="{paths[l]}" hreflang="{l}" lang="{l}" data-lang="{l}"{" aria-current=\"true\"" if l == lang else ""}>'
+        f'{I.NAME[l]}<small>{l.upper()}</small></a>' for l in I.LANGS)
+    return (f'<details class="lang"><summary aria-label="{e(I.UI[lang]["language"])}">{GLOBE}{lang.upper()}</summary>'
+            f'<div class="lm">{links}</div></details>')
+
+
+def suggest(lang, paths):
+    data = {l: [I.UI[l]["suggest"], paths[l]] for l in I.LANGS if l != lang}
+    return ('<div class="sug" id="sug" hidden><a id="suga" href="#"></a>'
+            '<button type="button" id="sugx" aria-label="×">×</button></div>\n<script>\n{'
+            f'const CUR="{lang}",ALT={json.dumps(data, ensure_ascii=False)};'
+            "const st=k=>{try{return localStorage.getItem(k)}catch(e){return null}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};"
+            "document.querySelectorAll('.lm a[data-lang]').forEach(a=>a.addEventListener('click',()=>sv('lang',a.dataset.lang)));"
+            "document.addEventListener('click',ev=>{document.querySelectorAll('details.lang[open]').forEach(d=>{if(!d.contains(ev.target))d.open=false})});"
+            "document.addEventListener('keydown',ev=>{if(ev.key==='Escape')document.querySelectorAll('details.lang[open]').forEach(d=>d.open=false)});"
+            "if(!st('lang')&&!st('sugx')){const w=(navigator.languages||[navigator.language||'']).map(x=>String(x).slice(0,2).toLowerCase());"
+            "const m=w.find(x=>x===CUR||ALT[x]);if(m&&m!==CUR){const s=document.getElementById('sug'),a=document.getElementById('suga');"
+            "a.textContent='🌐 '+ALT[m][0];a.href=ALT[m][1];a.lang=m;a.onclick=()=>sv('lang',m);s.hidden=false;"
+            "document.getElementById('sugx').onclick=()=>{s.hidden=true;sv('sugx','1')}}}"
+            "}\n</script>")
+
+
+def lic_cards(lang, href, buy=False):
+    u = ui(lang)
+    cards = [("Basic", "$20", "MP3", [u["rec"], u["c2000"], u["s500"], u["v1"], u["live_p"], u["radio2"]], [], False),
+             ("Premium · WAV", "$40", "WAV + MP3", [u["rec"], u["c3000"], u["s500"], u["v1"], u["live_p"], u["radio2"]], [], True),
+             ("Unlimited", "$99", "WAV + MP3", [u["rec"], u["c_unl"], u["s_unl"], u["v_unl"], u["live_np"]], [u["no_radio"]], False)]
+    out = []
+    for name, pr, fm, yes, no, hot in cards:
+        label = f'{u["buy"]} {name.split(" ·")[0]}' if buy else u["choose"]
+        lis = "".join(f"<li>{x}</li>" for x in yes) + "".join(f'<li class="no">{x}</li>' for x in no)
+        out.append(f'<div class="lc{" hot" if hot else ""}"><div class="kicker">{name}</div><div class="pr">{pr}</div>'
+                   f'<div class="fm">{fm}</div><ul>{lis}</ul><a class="btn{" red" if hot else ""}" href="{href}" '
+                   f'target="_blank" rel="noopener">{label}</a></div>')
+    return "\n    " + "\n    ".join(out)
+
+
+def faq_html(lang):
+    u = ui(lang)
+    return '<div class="faq">' + "".join(
+        f"<details><summary>{u[f'q{i}']}</summary><p>{u[f'a{i}']}</p></details>" for i in range(1, 7)) + "</div>"
+
+
+def faq_ld(lang):
+    u = I.UI[lang]
+    strip = lambda s: re.sub(r"<[^>]+>", "", s.replace("{ig}", "@beekbeats"))
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": u[f"q{i}"], "acceptedAnswer": {"@type": "Answer", "text": strip(u[f"a{i}"])}}
+        for i in range(1, 7)]}
+
+
+def crumbs_ld(items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + p} for i, (n, p) in enumerate(items)]}
+
+
+def crumbs_html(items):
+    parts = [f'<a href="{p}">{e(n)}</a>' for n, p in items[:-1]] + [e(items[-1][0])]
+    return '<nav class="crumb" aria-label="Breadcrumb">' + " / ".join(parts) + "</nav>"
+
+
+ORG = {"@type": "MusicGroup", "@id": SITE + "/#beekbeats", "name": "BeeKBeats", "alternateName": "Prod. BeeK",
+       "url": SITE + "/", "genre": ["Hip-Hop", "Trap"], "image": SITE + "/og.jpg",
+       "sameAs": ["https://www.youtube.com/@beekbeats", "https://www.instagram.com/beekbeats",
+                  "https://www.tiktok.com/@beekbeats", "https://soundcloud.com/beekbeatsofficial",
+                  "https://www.beatstars.com/beekbeats", "https://airbit.com/beekbeatsofficial",
+                  "https://audiomack.com/beekbeats", "https://www.bandlab.com/beekbeats", "https://linktr.ee/BeeKBeats"]}
+
+
+def card(lang, b):
+    lp = I.PREFIX[lang]
+    return (f'<a class="mc" href="{lp}/beats/{slug(b["n"])}/"><img loading="lazy" src="/{e(b["c"])}" '
+            f'alt="{e(b["n"])} – {e(b["a"])} type beat {e(I.UI[lang]["cover"])}"><b>{e(b["n"])}</b>'
+            f'<span>{e(b["a"])} Type Beat</span><span class="lk">{b["bpm"]} BPM · {e(I.key(lang, b["k"]))}</span></a>')
+
+
 def main():
     now = datetime.now(TZ)
     beats = json.loads((ROOT / "beats.json").read_text())
     live = sorted([b for b in beats if release(b) <= now], key=release, reverse=True)
+    soon = [b for b in beats if release(b) > now]
+    artists = sorted({b["a"] for b in live}, key=lambda a: (-sum(b["a"] == a for b in live), a))
+    for b in beats:
+        assert b["n"] in I.SOUND, f'missing translation for {b["n"]}'
+        assert b["a"] in I.ARTIST, f'missing artist text for {b["a"]}'
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -52,54 +188,208 @@ def main():
     (OUT / ".nojekyll").write_text("")
     (OUT / "beats.js").write_text("window.BEATS=" + json.dumps(beats, ensure_ascii=False) + ";\n")
 
-    index = (ROOT / "index.html").read_text()
-    soc = re.search(r'<div class="soc">.*?</div>', index, re.S).group(0)
-    tpl = (ROOT / "beat_template.html").read_text()
+    index_tpl = (ROOT / "index.html").read_text()
+    base = (ROOT / "base.html").read_text()
+    sitemap = []  # (paths dict, lastmod, changefreq, priority)
 
-    for b in live:
-        others = [o for o in live if o is not b]
-        same = [o for o in others if o["a"] == b["a"]]
-        more = (same + [o for o in others if o not in same])[:4]
-        more_html = "".join(
-            f'<a class="mc" href="/beats/{slug(o["n"])}/"><img loading="lazy" src="/{e(o["c"])}" alt="{e(o["n"])} cover">'
-            f'<b>{e(o["n"])}</b><span>{e(o["a"])} Type Beat</span></a>' for o in more)
-        title = f'{b["n"]} – {b["a"]} Type Beat ({b["bpm"]} BPM, {b["k"]})'
-        desc = (f'{b["n"]}: {b["t"]} {b["a"]} type beat, {b["bpm"]} BPM in {b["k"]}. '
-                f'{b["s"]} Prod. BeeK. Leases from $20, instant download.')
-        ld = {
-            "@context": "https://schema.org", "@type": "MusicRecording",
-            "name": f'{b["n"]} ({b["a"]} Type Beat)', "byArtist": {"@type": "MusicGroup", "name": "BeeKBeats"},
-            "genre": b["t"], "datePublished": b["d"], "image": f'{SITE}/{b["c"]}',
-            "url": f'{SITE}/beats/{slug(b["n"])}/',
-            "offers": {"@type": "Offer", "price": "20.00", "priceCurrency": "USD", "url": b["u"],
-                       "availability": "https://schema.org/InStock"},
-        }
-        page = (tpl.replace("{{TITLE}}", e(title)).replace("{{DESC}}", e(desc))
-                .replace("{{URL}}", f'{SITE}/beats/{slug(b["n"])}/')
-                .replace("{{IMG}}", f'{SITE}/{e(b["c"])}').replace("{{COVER}}", "/" + e(b["c"]))
-                .replace("{{NAME}}", e(b["n"])).replace("{{ARTIST}}", e(b["a"]))
-                .replace("{{BPM}}", e(b["bpm"])).replace("{{KEY}}", e(b["k"]))
-                .replace("{{STYLE}}", e(b["t"])).replace("{{SOUND}}", e(b["s"]))
-                .replace("{{DATE}}", release(b).strftime("%d %b %Y"))
-                .replace("{{LEASE}}", e(b["u"])).replace("{{YT}}", e(b["yt"]))
-                .replace("{{SOC}}", soc).replace("{{MORE}}", more_html)
-                .replace("{{LD}}", json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")))
-        d = OUT / "beats" / slug(b["n"])
+    def P(path):  # same path in every language
+        return {l: I.PREFIX[l] + path for l in I.LANGS}
+
+    def write(path, text):
+        d = OUT / path.lstrip("/")
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(page)
+        (d / "index.html").write_text(text)
 
-    urls = [(f"{SITE}/", now.date().isoformat(), "daily", "1.0")]
-    urls += [(f'{SITE}/beats/{slug(b["n"])}/', b["d"], "monthly", "0.8") for b in live]
-    urls += [(f"{SITE}/impressum.html", None, "yearly", "0.1"), (f"{SITE}/datenschutz.html", None, "yearly", "0.1")]
+    for lang in I.LANGS:
+        lp, u, U = I.PREFIX[lang], ui(lang), I.UI[lang]
+        guide_paths = {l: f"{I.PREFIX[l]}/{I.GUIDE[l]}/" for l in I.LANGS}
+
+        # ---- home ----
+        paths = P("/")
+        chips = "".join(f'<a href="{lp}/type-beats/{slug(a)}/">{e(a)}<small>{e(U["beats_n"].format(c=sum(b["a"] == a for b in live)))}</small></a>' for a in artists)
+        artist_section = (f'<section id="artists" style="padding-top:40px"><div class="wrap">\n  <div class="sh rv"><div><div class="kicker">{u["artists_kicker"]}</div>'
+                          f'<h2 class="display">{u["artists_h"]}</h2></div><a class="btn sm" href="{lp}/type-beats/">{u["artists_all"]}</a></div>\n'
+                          f'  <div class="arts rv">{chips}</div>\n</div></section>')
+        home_ld = {"@context": "https://schema.org", "@graph": [
+            ORG, {"@type": "WebSite", "@id": SITE + "/#site", "name": "BeeKBeats", "url": SITE + "/",
+                  "inLanguage": lang, "publisher": {"@id": ORG["@id"]}},
+            {"@type": "ItemList", "name": U["all_beats"], "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "url": f'{SITE}{lp}/beats/{slug(b["n"])}/', "name": b["n"]}
+                for i, b in enumerate(live[:20])]}]}
+        d = dict(u)
+        d.update(LOCALE=I.LOCALE[lang], CANON=SITE + paths[lang], HREFLANG=hreflang(paths), LD=ld(home_ld),
+                 LANGSW=langsw(lang, paths), SUGGEST=suggest(lang, paths), LANGCSS=LANGCSS,
+                 TJS=json.dumps(dict({k: U[k] for k in JSKEYS}, keys={x["k"]: I.key(lang, x["k"]) for x in beats}, sound={} if lang == "en" else {x["n"]: I.SOUND[x["n"]][lang] for x in beats}), ensure_ascii=False).replace("</", "<\\/"),
+                 LP=lp, JSLOC=I.JSLOCALE[lang], GUIDE_URL=guide_paths[lang],
+                 LIC_CARDS=lic_cards(lang, "https://www.beatstars.com/beekbeats/tracks"), ARTIST_SECTION=artist_section)
+        home = fill(index_tpl, d)
+        write(paths[lang], home)
+        if lang == "en":
+            sitemap.append((paths, now.date().isoformat(), "daily", "1.0"))
+        soc = re.search(r'<div class="soc">.*?</div>', home, re.S).group(0)
+
+        def page(paths, title, desc, ld_graph, body, img=SITE + "/og.jpg", ogtype="website", scripts=""):
+            return fill(base, dict(
+                LANG=lang, TITLE=e(title), DESC=e(desc), CANON=SITE + paths[lang], HREFLANG=hreflang(paths), IMG=img,
+                OGTYPE=ogtype, LOCALE=I.LOCALE[lang], LD=ld({"@context": "https://schema.org", "@graph": ld_graph}),
+                LANGCSS=LANGCSS, HOME=lp + "/", SOC=soc, LANGSW=langsw(lang, paths), SUGGEST=suggest(lang, paths),
+                BODY=body, MADE_AI=u["made_ai"], SCRIPTS=scripts))
+
+        hub = (U["hub_h"], f"{lp}/type-beats/")
+
+        # ---- beat pages ----
+        for b in live:
+            s = slug(b["n"])
+            paths = P(f"/beats/{s}/")
+            k = I.key(lang, b["k"])
+            sound = b["s"] if lang == "en" else I.SOUND[b["n"]][lang]
+            f = dict(n=b["n"], a=b["a"], t=b["t"], bpm=b["bpm"], k=k, s=sound)
+            title = U["bt_title"].format(**f)
+            desc = U["bt_desc"].format(**f)
+            use = U["bt_use_slow"] if b["bpm"] < 100 else U["bt_use_mid"] if b["bpm"] < 140 else U["bt_use_fast"]
+            others = [o for o in live if o is not b]
+            same = [o for o in others if o["a"] == b["a"]]
+            more = (same + [o for o in others if o not in same])[:4]
+            crumbs = [(U["home"], lp + "/"), (f'{b["a"]} Type Beats', f"{lp}/type-beats/{slug(b['a'])}/"), (b["n"], paths[lang])]
+            dt = I.date(lang, release(b))
+            body = f'''  {crumbs_html(crumbs)}
+  <div class="top">
+    <div class="art"><img src="/{e(b["c"])}" alt="{e(b["n"])} – {e(b["a"])} type beat {e(U["cover"])}"></div>
+    <div>
+      <div class="kicker">{e(b["a"])} Type Beat · {u["released"]} {e(dt)}</div>
+      <h1 class="display">{e(b["n"])}</h1>
+      <div class="meta"><span class="pill r">{e(b["t"])}</span><span class="pill">{b["bpm"]} BPM</span><span class="pill">{e(k)}</span><span class="pill">Prod. BeeK</span></div>
+      <p>{e(sound)}</p>
+      <div class="row"><a class="btn red" href="{e(b["u"])}" target="_blank" rel="noopener">{u["lease_from"]}</a><a class="btn" href="{e(b["u"])}" target="_blank" rel="noopener">{u["free_tagged"]}</a></div>
+      <div class="player" id="pl"><div class="ph"><div class="kicker">{u["listen_k"]}</div><p>{u["consent"]} <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn" id="play" type="button" data-gc="play-page-{s}">{u["play_yt"]}</button></div></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="kicker">{u["about_beat"]}</div><h2 class="display">{e(b["n"])}</h2>
+    <div class="prose"><p>{e(U["bt_p1"].format(**f))} {e(sound)}</p><p>{e(I.ARTIST[b["a"]][lang])} {e(use)}</p><p>{e(U["bt_lic"].format(**f))}</p>
+    <p><a href="{lp}/type-beats/{slug(b["a"])}/" style="text-decoration:underline;color:var(--tx)">{e(b["a"])} Type Beats →</a> · <a href="{guide_paths[lang]}" style="text-decoration:underline;color:var(--tx)">{u["guide_link"]}</a></p></div>
+  </section>
+
+  <section>
+    <div class="kicker">{u["licenses"]}</div><h2 class="display">{e(U["lease_x"].format(n=b["n"]))}</h2>
+    <div class="lic">{lic_cards(lang, e(b["u"]), buy=True)}
+    </div>
+    <p class="deal">{u["deal_line"]}</p>
+  </section>
+
+  <section>
+    <div class="kicker">{u["keep_listening"]}</div><h2 class="display">{u["more_beats"]}</h2>
+    <div class="more">{"".join(card(lang, o) for o in more)}</div>
+    <div class="row"><a class="btn" href="{lp}/#beats">{u["all_beats_btn"]}</a><a class="btn" href="https://eepurl.com/jAlXQtTiEg" target="_blank" rel="noopener">{u["nl_short"]}</a></div>
+  </section>'''
+            script = ('<script>\n{\n  const yt = ' + json.dumps(b["yt"]) + ''';
+  document.getElementById('play').addEventListener('click', () => {
+    try { sessionStorage.yt = '1'; } catch (e) {}
+    document.getElementById('pl').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?autoplay=1&rel=0" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen title="Player"></iframe>';
+  });
+}
+</script>''')
+            graph = [
+                {"@type": "MusicRecording", "name": f'{b["n"]} ({b["a"]} Type Beat)', "byArtist": {"@id": ORG["@id"]},
+                 "genre": b["t"], "datePublished": b["d"], "image": f'{SITE}/{b["c"]}', "url": SITE + paths[lang],
+                 "description": desc, "inLanguage": lang,
+                 "offers": {"@type": "Offer", "price": "20.00", "priceCurrency": "USD", "url": b["u"],
+                            "availability": "https://schema.org/InStock"}},
+                {"@type": "VideoObject", "name": f'{b["n"]} – {b["a"]} Type Beat (Prod. BeeK)', "description": desc,
+                 "thumbnailUrl": f'https://i.ytimg.com/vi/{b["yt"]}/hqdefault.jpg',
+                 "uploadDate": release(b).isoformat(), "embedUrl": f'https://www.youtube.com/embed/{b["yt"]}',
+                 "url": f'https://www.youtube.com/watch?v={b["yt"]}'},
+                crumbs_ld(crumbs), ORG]
+            write(paths[lang], page(paths, title + " | BeeKBeats", desc, graph, body, img=f'{SITE}/{b["c"]}',
+                                    ogtype="music.song", scripts=script))
+            if lang == "en":
+                sitemap.append((paths, b["d"], "monthly", "0.8"))
+
+        # ---- artist pages ----
+        for a in artists:
+            mine = [b for b in live if b["a"] == a]
+            up = sum(b["a"] == a for b in soon)
+            paths = P(f"/type-beats/{slug(a)}/")
+            crumbs = [(U["home"], lp + "/"), hub, (f"{a} Type Beats", paths[lang])]
+            chips2 = "".join(f'<a href="{lp}/type-beats/{slug(x)}/">{e(x)}</a>' for x in artists if x != a)
+            body = f'''  {crumbs_html(crumbs)}
+  <section style="padding-top:26px">
+    <div class="kicker">Type Beats · Prod. BeeK</div><h1 class="display">{e(U["ar_h"].format(a=a))}</h1>
+    <div class="intro prose"><p>{e(I.ARTIST[a][lang])}</p><p>{e(U["ar_more"].format(a=a))}</p></div>
+    <div class="more">{"".join(card(lang, b) for b in mine)}</div>
+    {f'<p class="deal">{e(U["ar_upcoming"].format(c=up, a=a))}</p>' if up else ""}
+  </section>
+  <section>
+    <div class="kicker">{u["artists_kicker"]}</div><h2 class="display">{u["artists_h"]}</h2>
+    <div class="chips">{chips2}</div>
+    <div class="row"><a class="btn" href="{lp}/#beats">{u["all_beats_btn"]}</a><a class="btn" href="{guide_paths[lang]}">{u["guide_link"]}</a></div>
+  </section>'''
+            graph = [{"@type": "CollectionPage", "name": U["ar_h"].format(a=a), "url": SITE + paths[lang], "inLanguage": lang,
+                      "mainEntity": {"@type": "ItemList", "itemListElement": [
+                          {"@type": "ListItem", "position": i + 1, "url": f'{SITE}{lp}/beats/{slug(b["n"])}/', "name": b["n"]}
+                          for i, b in enumerate(mine)]}}, crumbs_ld(crumbs), ORG]
+            write(paths[lang], page(paths, U["ar_title"].format(a=a), U["ar_desc"].format(a=a, c=len(mine)), graph, body,
+                                    img=f'{SITE}/{mine[0]["c"]}'))
+            if lang == "en":
+                sitemap.append((paths, mine[0]["d"], "weekly", "0.7"))
+
+        # ---- artist hub ----
+        paths = P("/type-beats/")
+        crumbs = [(U["home"], lp + "/"), hub]
+        cards = "".join(
+            f'<a class="mc" href="{lp}/type-beats/{slug(a)}/"><img loading="lazy" src="/{e(next(b for b in live if b["a"] == a)["c"])}" alt="{e(a)} type beats"><b>{e(a)}</b>'
+            f'<span>{e(U["beats_n"].format(c=sum(b["a"] == a for b in live)))}</span></a>' for a in artists)
+        body = f'''  {crumbs_html(crumbs)}
+  <section style="padding-top:26px">
+    <div class="kicker">Type Beats · Prod. BeeK</div><h1 class="display">{u["hub_h"]}</h1>
+    <p class="intro">{u["hub_p"]}</p>
+    <div class="more">{cards}</div>
+    <div class="row"><a class="btn red" href="{lp}/#beats">{u["all_beats_btn"]}</a><a class="btn" href="{guide_paths[lang]}">{u["guide_link"]}</a></div>
+  </section>'''
+        graph = [{"@type": "CollectionPage", "name": U["hub_h"], "url": SITE + paths[lang], "inLanguage": lang},
+                 crumbs_ld(crumbs), ORG]
+        write(paths[lang], page(paths, U["hub_title"], U["hub_desc"], graph, body))
+        if lang == "en":
+            sitemap.append((paths, now.date().isoformat(), "weekly", "0.7"))
+
+        # ---- license guide ----
+        paths = guide_paths
+        crumbs = [(U["home"], lp + "/"), (U["g_h"], paths[lang])]
+        body = f'''  {crumbs_html(crumbs)}
+  <section style="padding-top:26px">
+    <div class="kicker">{u["what_you_get"]}</div><h1 class="display">{u["g_h"]}</h1>
+    <div class="intro prose"><p>{u["g_p1"]}</p><p>{u["g_p2"]}</p></div>
+    <div class="lic">{lic_cards(lang, "https://www.beatstars.com/beekbeats/tracks")}
+    </div>
+    <p class="deal">{u["lic_note"]}</p>
+    {faq_html(lang)}
+    <div class="row"><a class="btn red" href="{lp}/#beats">{u["g_cta"]}</a><a class="btn" href="{lp}/type-beats/">{u["artists_h"]}</a></div>
+  </section>'''
+        graph = [{"@type": "Article", "headline": U["g_h"], "inLanguage": lang, "author": {"@id": ORG["@id"]},
+                  "url": SITE + paths[lang], "dateModified": now.date().isoformat()},
+                 faq_ld(lang), crumbs_ld(crumbs), ORG]
+        write(paths[lang], page(paths, U["g_title"], U["g_desc"], graph, body, ogtype="article"))
+        if lang == "en":
+            sitemap.append((paths, now.date().isoformat(), "monthly", "0.6"))
+
+    # ---- sitemap / robots ----
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for loc, lm, cf, pr in urls:
-        sm.append(f"<url><loc>{loc}</loc>" + (f"<lastmod>{lm}</lastmod>" if lm else "") +
-                  f"<changefreq>{cf}</changefreq><priority>{pr}</priority></url>")
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for paths, lm, cf, pr in sitemap:
+        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{paths[l]}"/>' for l in I.LANGS)
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{paths["en"]}"/>'
+        for l in I.LANGS:
+            sm.append(f"<url><loc>{SITE}{paths[l]}</loc><lastmod>{lm}</lastmod><changefreq>{cf}</changefreq>"
+                      f"<priority>{pr}</priority>{alts}</url>")
+    for p in ("/impressum.html", "/datenschutz.html"):
+        sm.append(f"<url><loc>{SITE}{p}</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>")
     sm.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(sm) + "\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    print(f"built {len(live)} beat pages ({len(beats) - len(live)} upcoming) at {now:%Y-%m-%d %H:%M %Z}")
+    n = sum(1 for _ in OUT.rglob("index.html"))
+    print(f"built {n} pages in {len(I.LANGS)} languages: {len(live)} beats live, {len(soon)} upcoming, "
+          f"{len(artists)} artist pages at {now:%Y-%m-%d %H:%M %Z}")
 
 
 if __name__ == "__main__":

@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{TITLE}} | BeeKBeats</title>
+<title>{{TITLE}}</title>
 <meta name="description" content="{{DESC}}">
-<link rel="canonical" href="{{URL}}">
+<link rel="canonical" href="{{CANON}}">
+{{HREFLANG}}
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">
 <meta property="og:image" content="{{IMG}}">
-<meta property="og:url" content="{{URL}}">
-<meta property="og:type" content="music.song">
+<meta property="og:url" content="{{CANON}}">
+<meta property="og:type" content="{{OGTYPE}}">
+<meta property="og:locale" content="{{LOCALE}}">
 <meta property="og:site_name" content="BeeKBeats">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0b">
@@ -18,6 +20,7 @@
 <script type="application/ld+json">{{LD}}</script>
 <style>
 @font-face{font-family:Anton;src:url(/fonts/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Anton;src:url(/fonts/oswald-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
 @font-face{font-family:Mont;src:url(/fonts/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--bg:#0a0a0b;--s1:#121214;--s2:#1a1a1d;--line:#26262a;--tx:#f2efe9;--mu:#8e8a84;--ac:#e14646}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
@@ -65,59 +68,34 @@ h2{font-size:clamp(2.2rem,5vw,3.4rem);margin:.15em 0 22px}
 footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mu);font-size:.85rem}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a:hover{color:var(--tx)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.prose{max-width:75ch;color:#cfcac2;display:grid;gap:14px}.prose p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chips a{padding:.7em 1.2em;border:1px solid var(--line);border-radius:999px;background:var(--s1);font-weight:700;font-size:.9rem}.chips a small{color:var(--mu);font-weight:500;margin-left:6px}.chips a:hover{border-color:var(--ac)}
+.faq{margin-top:26px;display:grid;gap:10px}.faq details{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:"+";color:var(--ac);font-size:1.3rem;line-height:1}.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--mu);margin:.8em 0 0}
+.mc .lk{color:var(--mu);font-size:.78rem;padding:0 14px 14px;margin-top:-8px}
+.intro{color:#cfcac2;max-width:70ch;margin:0 0 26px}
+{{LANGCSS}}
 </style>
 </head>
 <body>
 <header><div class="wrap hd">
-  <a class="logo" href="/">BEEK<span>BEATS</span></a>
+  <a class="logo" href="{{HOME}}">BEEK<span>BEATS</span></a>
   {{SOC}}
+  {{LANGSW}}
   <a class="btn red sm" href="https://www.beatstars.com/beekbeats" target="_blank" rel="noopener">Beat Store</a>
 </div></header>
-
+{{SUGGEST}}
 <main class="wrap">
-  <div class="crumb"><a href="/">Home</a> / <a href="/#beats">Beats</a> / {{NAME}}</div>
-  <div class="top">
-    <div class="art"><img src="{{COVER}}" alt="{{NAME}} – {{ARTIST}} type beat cover"></div>
-    <div>
-      <div class="kicker">{{ARTIST}} Type Beat · released {{DATE}}</div>
-      <h1 class="display">{{NAME}}</h1>
-      <div class="meta"><span class="pill r">{{STYLE}}</span><span class="pill">{{BPM}} BPM</span><span class="pill">{{KEY}}</span><span class="pill">Prod. BeeK</span></div>
-      <p>{{SOUND}} A {{STYLE}} beat in the style of {{ARTIST}}, made for late-night, emotional records.</p>
-      <div class="row"><a class="btn red" href="{{LEASE}}" target="_blank" rel="noopener">Lease from $20</a><a class="btn" href="{{LEASE}}" target="_blank" rel="noopener">Free tagged download</a></div>
-      <div class="player" id="pl"><div class="ph"><div class="kicker">Listen</div><p>The player is loaded from YouTube. By clicking play, data is sent to Google/YouTube (privacy-enhanced mode). <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn" id="play" type="button" data-gc="play-page-{{NAME}}">▶ Play on YouTube</button></div></div>
-    </div>
-  </div>
-
-  <section>
-    <div class="kicker">Licenses</div><h2 class="display">Lease {{NAME}}</h2>
-    <div class="lic">
-      <div class="lc"><div class="kicker">Basic</div><div class="pr">$20</div><div class="fm">MP3</div><ul><li>Up to 2,000 copies</li><li>500,000 audio streams</li><li>1 music video</li><li>For-profit live shows</li><li>Radio: 2 stations</li></ul><a class="btn" href="{{LEASE}}" target="_blank" rel="noopener">Buy Basic</a></div>
-      <div class="lc hot"><div class="kicker">Premium</div><div class="pr">$40</div><div class="fm">WAV + MP3</div><ul><li>Up to 3,000 copies</li><li>500,000 audio streams</li><li>1 music video</li><li>For-profit live shows</li><li>Radio: 2 stations</li></ul><a class="btn red" href="{{LEASE}}" target="_blank" rel="noopener">Buy Premium</a></div>
-      <div class="lc"><div class="kicker">Unlimited</div><div class="pr">$99</div><div class="fm">WAV + MP3</div><ul><li>Unlimited copies</li><li>Unlimited streams</li><li>Unlimited music videos</li><li>Non-profit live shows</li><li class="no">No radio broadcasting</li></ul><a class="btn" href="{{LEASE}}" target="_blank" rel="noopener">Buy Unlimited</a></div>
-    </div>
-    <p class="deal"><b>Buy 2 get 1 free</b> · buy 4 get 2 free – applied in the cart. Extra 10% with <b>INSTA10</b>, <b>YT10</b> or <b>TIKTOK10</b>. Credit: <b>(Prod. BeeK)</b>.</p>
-  </section>
-
-  <section>
-    <div class="kicker">Keep listening</div><h2 class="display">More beats</h2>
-    <div class="more">{{MORE}}</div>
-    <div class="row"><a class="btn" href="/#beats">All beats →</a><a class="btn" href="https://eepurl.com/jAlXQtTiEg" target="_blank" rel="noopener">📩 Newsletter: 25% off</a></div>
-  </section>
+{{BODY}}
 </main>
 
 <footer><div class="wrap">
-  <div>© BeeKBeats · Prod. BeeK · Made with AI assistance</div>
-  <div style="display:flex;gap:22px"><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/">beekbeats.de</a></div>
+  <div>© BeeKBeats · Prod. BeeK · {{MADE_AI}}</div>
+  <div style="display:flex;gap:22px;flex-wrap:wrap"><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="{{HOME}}">beekbeats.de</a></div>
 </div></footer>
-<script>
-{
-  const yt = "{{YT}}";
-  document.getElementById('play').addEventListener('click', () => {
-    try { sessionStorage.yt = '1'; } catch (e) {}
-    document.getElementById('pl').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?autoplay=1&rel=0" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen title="Player"></iframe>';
-  });
-}
-</script>
+{{SCRIPTS}}
 <script>
 { // anonymous page/event counter (GoatCounter, no cookies, no device access)
   const gc=(p,e)=>{try{if(location.hostname!=='beekbeats.de')return;const q=new URLSearchParams({p,rnd:Math.random().toString(36).slice(2)});if(e)q.set('e','true');else if(document.referrer)q.set('r',document.referrer);new Image().src='https://beekbeats.goatcounter.com/count?'+q}catch(x){}};
