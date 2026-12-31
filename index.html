@@ -317,6 +317,7 @@ body.dockon .pop{display:none}
 <section id="shop" style="padding-top:40px"><div class="wrap">
   <div class="sh rv"><div><div class="kicker">{{shop_kicker}}</div><h2 class="display">{{shop_h}}</h2></div><p class="vp">{{shop_p}}</p></div>
   <div class="shopbox rv" id="shopbox"><div class="shopgate"><div class="shopicons" aria-hidden="true">🛒</div><p>{{shop_consent}} <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn red" type="button" id="shopgo" data-gc="shop-load">{{shop_btn}}</button></div></div>
+  <button class="aclink" type="button" id="shoprv" hidden style="margin-top:12px;font-size:.8rem">{{shop_revoke}}</button>
 </div></section>
 
 <section id="deals" style="padding-top:40px"><div class="wrap">
@@ -515,7 +516,10 @@ $('#dkx').onclick=()=>{try{YTP&&YTP.stopVideo()}catch(e){};dock.hidden=true;docu
  if(opts.length<2)$('#vote').hidden=true}
 
 // ---- BeatStars store (2-click) ----
-$('#shopgo').addEventListener('click',()=>{$('#shopbox').innerHTML='<iframe src="https://player.beatstars.com/?storeId=153563" title="BeeKBeats Store (BeatStars)" loading="lazy" allow="autoplay; payment"></iframe>'});
+const shopLoad=()=>{$('#shopbox').innerHTML='<iframe src="https://player.beatstars.com/?storeId=153563" title="BeeKBeats Store (BeatStars)" loading="lazy" allow="autoplay; payment"></iframe>';$('#shoprv').hidden=false};
+$('#shopgo').addEventListener('click',()=>{try{localStorage.shop='1'}catch(e){};shopLoad()});
+$('#shoprv').addEventListener('click',()=>{try{localStorage.removeItem('shop')}catch(e){};location.reload()});
+try{if(localStorage.shop==='1')shopLoad()}catch(e){}
 
 function close(){$('#md').classList.remove('on');$('#vid').innerHTML=''}
 document.addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){e.preventDefault();toggleFav(fv.dataset.fav);return}
