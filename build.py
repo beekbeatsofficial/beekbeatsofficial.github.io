@@ -147,7 +147,7 @@ def burger(lang):
 def mnav(lang, home):
     u, lp = ui(lang), I.PREFIX[lang]
     h = "" if home else lp + "/"
-    items = [(u["nav_beats"], h + "#beats", ""), (u["nav_artists"], lp + "/type-beats/", ""),
+    items = [(u["nav_beats"], h + "#beats", ""), (u["nav_shop"], h + "#shop", ""), (u["nav_artists"], lp + "/type-beats/", ""),
              (u["nav_licenses"], h + "#licenses", ""), (u["nav_deals"], h + "#deals", ""),
              (u["nav_custom"], h + "#custom", ""), (u["nav_links"], h + "#links", ""),
              (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📩 Newsletter – 25 %", "https://eepurl.com/jAlXQtTiEg", "sub")]
