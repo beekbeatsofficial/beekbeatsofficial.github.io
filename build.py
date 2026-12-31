@@ -213,12 +213,16 @@ ACOLOR = {"Juice WRLD": "#e14646", "The Weeknd": "#d11a3a", "Drake": "#3d6df2", 
           "Gunna": "#2ec4b6", "Future": "#8b3fd9", "Lil Peep": "#ff70a6"}
 
 
+def nbeats(lang, c):
+    return I.UI[lang]["beats_1"] if c == 1 else I.UI[lang]["beats_n"].format(c=c)
+
+
 def acard(lang, a, mine):
     imgs = "".join(f'<img loading="lazy" src="/{e(b["c"])}" alt="">' for b in mine[:4])
     n = min(len(mine), 4)
     return (f'<a class="acard" href="{I.PREFIX[lang]}/type-beats/{slug(a)}/" style="--c:{ACOLOR.get(a, "#e14646")}">'
             f'<div class="coll n{n}">{imgs}</div><div class="al"><b>{e(a)}</b>'
-            f'<span>{e(I.UI[lang]["beats_n"].format(c=len(mine)))} · Type Beats</span></div></a>')
+            f'<span>{e(nbeats(lang, len(mine)))} · Type Beats</span></div></a>')
 
 
 def card(lang, b):
