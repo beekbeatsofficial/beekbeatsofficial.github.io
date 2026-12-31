@@ -182,6 +182,55 @@ footer a:hover{color:var(--tx)}
 .pop.on{transform:none}.pop h4{font:400 1.9rem/1.05 Anton,Impact;margin:.2em 0 .3em}.pop p{color:var(--mu);font-size:.9rem;margin:0 0 14px}.pop .x2{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mu);font-size:1.5rem;cursor:pointer;width:36px;height:36px}
 .arts{display:flex;flex-wrap:wrap;gap:10px}.arts a{padding:.7em 1.2em;border:1px solid var(--line);border-radius:999px;background:var(--s1);font-weight:700;font-size:.9rem;transition:.2s}.arts a small{color:var(--mu);font-weight:500;margin-left:6px}.arts a:hover{border-color:var(--ac)}
 
+
+/* ---- wishlist ---- */
+.cv .fav{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,10,11,.6);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;color:#fff;transition:transform .2s}
+.fav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.fav.on{color:var(--ac)}.fav.on svg{fill:currentColor;animation:pop .35s}.fav:active{transform:scale(.85)}
+@keyframes pop{50%{transform:scale(1.35)}}
+.btn.fav-b{padding:.85em 1.05em}.btn.fav-b svg{width:18px;height:18px}
+.favchip b{color:var(--ac)}
+.favbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border:1px dashed var(--ac);border-radius:14px;margin-bottom:18px;color:#cfcac2}.favbar[hidden]{display:none}
+/* ---- vinyl ---- */
+.vwrap{position:relative}.vwrap .art{position:relative;z-index:1}.feat>div:last-child{position:relative;z-index:2}
+.vinyl{position:absolute;top:5%;left:18%;width:90%;aspect-ratio:1;border-radius:50%;z-index:0;background:repeating-radial-gradient(circle at 50% 50%,#141416 0 1.6px,#2a2a2e 1.6px 3.2px);box-shadow:0 0 0 1px #3a3a40,0 24px 60px rgba(0,0,0,.65);transition:left .9s cubic-bezier(.2,.7,0,1);animation:spin 9s linear infinite}
+.vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 40deg,rgba(255,255,255,.09) 60deg,transparent 85deg 215deg,rgba(255,255,255,.07) 240deg,transparent 265deg)}
+.vinyl i{position:absolute;inset:32%;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 4px #0a0a0b,0 0 0 5px rgba(225,70,70,.5)}
+.vinyl i::after{content:"";position:absolute;left:50%;top:50%;width:12%;height:12%;transform:translate(-50%,-50%);border-radius:50%;background:#0a0a0b}
+.feat:hover .vinyl,.vinyl.playing{left:31%}.vinyl.playing{animation-duration:1.9s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:860px){.vinyl{left:8%}.feat:hover .vinyl,.vinyl.playing{left:16%}}
+/* ---- vote ---- */
+.sh .vp{color:var(--mu);max-width:440px;margin:0}
+.votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.vc{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:3px;transition:border-color .25s,box-shadow .25s}
+.vc.me{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 20px 50px -20px rgba(225,70,70,.55)}
+.vcv{position:relative;border:0;padding:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden;aspect-ratio:1;display:block}
+.vcv img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.vcv:hover img{transform:scale(1.07)}
+.vpl{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:var(--ac);display:grid;place-items:center}.vpl svg{width:14px;height:14px;fill:#fff;margin-left:2px}
+.vc b{font:400 1.25rem/1 Anton,Impact;text-transform:uppercase;margin-top:8px}.vc>span{font-size:.75rem;color:var(--mu)}
+.vc .btn{margin-top:10px;justify-content:center}.vc .btn[disabled]{opacity:.5;cursor:default}.vc.me .btn[disabled]{opacity:1}
+.vthx{margin-top:16px;color:var(--ac2);font-weight:700}
+.winner{display:flex;align-items:center;gap:16px;padding:14px;border:1px solid var(--ac);border-radius:18px;background:linear-gradient(90deg,rgba(225,70,70,.16),transparent);margin-bottom:18px}.winner[hidden]{display:none}
+.winner img{width:64px;height:64px;border-radius:12px;object-fit:cover}.winner div{flex:1;min-width:0}.winner b{display:block;font:400 1.6rem/1 Anton,Impact;text-transform:uppercase}.winner span{color:var(--mu);font-size:.8rem}
+/* ---- dock player ---- */
+.dock{position:fixed;right:18px;bottom:18px;z-index:130;width:380px;background:#121214;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.7);animation:dockIn .45s cubic-bezier(.2,.7,0,1)}
+.dock[hidden]{display:none}@keyframes dockIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.dk-vid{aspect-ratio:16/9;background:#000;position:relative}.dk-vid iframe,#dkplayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dk-vid .consent p{font-size:.75rem;margin:0 0 12px}
+.dock.min .dk-vid{display:none}.dock.min .dk-min svg{transform:rotate(180deg)}
+.dk-bar{display:flex;align-items:center;gap:10px;padding:10px 12px 12px;flex-wrap:wrap}
+.dk-bar img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.dk-t{flex:1;min-width:0}.dk-t b{display:block;font:400 1.2rem/1.05 Anton,Impact;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t span{font-size:.74rem;color:var(--mu)}
+.dk-min,.dk-x{width:32px;height:32px;border:0;background:none;color:var(--mu);cursor:pointer;font-size:1.5rem;display:grid;place-items:center}.dk-min svg{width:18px;height:18px;transition:transform .25s}.dk-min:hover,.dk-x:hover{color:#fff}
+.dk-c{display:flex;align-items:center;gap:6px;width:100%}
+.dk-c>button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--s2);color:var(--tx);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.dk-c>button svg{width:16px;height:16px;fill:currentColor}.dk-c>.fav svg{fill:none}.dk-c>.fav.on svg{fill:currentColor}
+#dkpp{width:46px;height:46px;background:var(--ac);border-color:var(--ac);color:#fff}#dkpp svg{width:18px;height:18px}
+.dk-c .btn{margin-left:auto}
+body.dockon .pop{display:none}
+@media(max-width:640px){.dock{left:8px;right:8px;bottom:8px;width:auto}body.dockon footer{padding-bottom:360px}body.dockon.dkmin footer{padding-bottom:140px}}
+@media (prefers-reduced-motion:reduce){.vinyl{animation:none}}
 /* ---- fx ---- */
 .prog{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--ac),var(--ac2));transform-origin:0 50%;transform:scaleX(0);z-index:70;pointer-events:none}
 .hero .bg{will-change:transform}
@@ -245,9 +294,17 @@ footer a:hover{color:var(--tx)}
   <div class="feat rv" id="feat"></div>
 </div></section>
 
+<section id="vote" style="padding-top:20px;padding-bottom:60px"><div class="wrap">
+  <div class="sh rv"><div><div class="kicker">{{vote_kicker}}</div><h2 class="display">{{vote_h}}</h2></div><p class="vp">{{vote_p}}</p></div>
+  <div class="winner" id="winner" hidden></div>
+  <div class="votes" id="votes"></div>
+  <p class="vthx" id="vthx" hidden>{{vote_thanks}}</p>
+</div></section>
+
 <section id="beats" style="padding-top:20px"><div class="wrap">
   <div class="sh rv"><div><div class="kicker">{{catalog}}</div><h2 class="display">{{all_beats}}</h2></div><span style="color:var(--mu)" id="count"></span></div>
   <div class="ctrl rv" id="ctrl"><div class="tools"><select id="sort" class="sel" aria-label="{{sort_label}}"><option value="new">{{sort_new}}</option><option value="bpmu">BPM ↑</option><option value="bpmd">BPM ↓</option><option value="az">A–Z</option></select><select id="mood" class="sel" aria-label="{{style_label}}"><option value="">{{all_styles}}</option></select><button class="btn sm" id="rnd" type="button">{{random}}</button><input class="search" id="q" placeholder="{{search_ph}}" aria-label="{{search_ph}}"></div></div>
+  <div class="favbar" id="favbar" hidden><span></span><button class="btn sm" id="favshare" type="button">🔗 {{fav_share}}</button></div>
   <div class="grid" id="grid"></div>
   <div class="more"><a class="btn" href="https://www.beatstars.com/beekbeats/tracks" target="_blank" rel="noopener">{{full_catalog}}</a></div>
 </div></section>
@@ -316,6 +373,8 @@ footer a:hover{color:var(--tx)}
 </div></footer>
 
 <div class="md" id="md"><button class="x" id="mx" aria-label="{{close}}">×</button><div class="mdb"><div class="vid" id="vid"></div><div class="mdf" id="mdf"></div></div></div>
+<div class="dock" id="dock" hidden role="region" aria-label="Player"><div class="dk-vid" id="dkv"></div><div class="dk-bar"><img id="dki" alt=""><div class="dk-t"><b id="dkt"></b><span id="dks"></span></div><button type="button" class="dk-min" id="dkmin" aria-label="{{p_min}}" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><button type="button" class="dk-x" id="dkx" aria-label="{{p_close}}">×</button>
+<div class="dk-c"><button type="button" id="dkprev" aria-label="{{p_prev}}"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button type="button" id="dkpp" aria-label="{{p_toggle}}"></button><button type="button" id="dknext" aria-label="{{p_next}}"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><button type="button" class="fav" id="dkf" aria-label="{{fav_add}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.4 4.5 6.2 4.5c2.2 0 3.7 1.2 4.6 2.6l1.2 1.7 1.2-1.7c.9-1.4 2.4-2.6 4.6-2.6 3.8 0 5.8 3.9 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></button><a class="btn sm red" id="dkl" href="#" target="_blank" rel="noopener">{{lease20}}</a></div></div></div>
 <div class="toast" id="toast"></div>
 <aside class="pop" id="pop" aria-label="{{pop_aria}}"><button class="x2" id="popx" aria-label="{{close}}">×</button><div class="kicker">Newsletter</div><h4>{{pop_h}}</h4><p>{{pop_p}}</p><a class="btn red sm" href="https://eepurl.com/jAlXQtTiEg" target="_blank" rel="noopener" id="popgo">{{pop_btn}}</a></aside>
 
@@ -330,6 +389,16 @@ let live=B.filter(b=>rel(b)<=now()).sort((a,b)=>rel(b)-rel(a));
 let soon=B.filter(b=>rel(b)>now()).sort((a,b)=>rel(a)-rel(b));
 const fmt=d=>d.toLocaleDateString(LOC,{day:'2-digit',month:'short',timeZone:'Europe/Berlin'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slug=b=>b.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.favs||'[]'))}catch(e){}
+const saveFav=()=>{try{localStorage.favs=JSON.stringify([...FAV])}catch(e){}};
+function favUI(L){const n=FAV.size,fn=document.getElementById('favn');if(fn)fn.textContent=n?n:'';
+  const sc=document.getElementById('shchip');if(sc){sc.hidden=!window.SHARED;if(flt=='__sh')document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==sc))}
+  const bar=document.getElementById('favbar');if(!bar)return;
+  if(flt=='__fav'){bar.hidden=false;bar.querySelector('span').textContent=n?T.fav_count.replace('{n}',n):T.fav_empty;bar.querySelector('button').hidden=!n}else bar.hidden=true}
+function toggleFav(s){if(FAV.has(s))FAV.delete(s);else{FAV.add(s);window.gcEvent?.('fav-'+s,1)}saveFav();
+  document.querySelectorAll(`[data-fav="${s}"]`).forEach(x=>{x.classList.toggle('on',FAV.has(s));x.setAttribute('aria-pressed',FAV.has(s))});
+  if(flt=='__fav')render();else favUI()}
 $('#yr').textContent=new Date().getFullYear();
 addEventListener('scroll',()=>$('#hd').classList.toggle('sc',scrollY>40),{passive:true});
 
@@ -346,42 +415,43 @@ function tick(){if(soon.length&&rel(soon[0])<=now()){live=B.filter(b=>rel(b)<=no
 
 // featured
 function feat(){const f=live[0];
-if(f){$('#feat').innerHTML=`<div class="art cv" data-i="${B.indexOf(f)}"><img src="/${f.c}" alt="${esc(f.n)} ${T.cover}"><div class="play" style="opacity:1;transform:none"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div></div>
+if(f){$('#feat').innerHTML=`<div class="vwrap"><div class="vinyl" id="vinyl" aria-hidden="true"><i style="background-image:url(/${f.c})"></i></div><div class="art cv" data-i="${B.indexOf(f)}"><img src="/${f.c}" alt="${esc(f.n)} ${T.cover}"><div class="play" style="opacity:1;transform:none"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div></div></div>
   <div><div class="kicker"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${T.latest} · ${fmt(rel(f))}</div><h3 class="display">${esc(f.n)}</h3>
   <div class="meta"><span class="pill r">${esc(f.a)} Type Beat</span><span class="pill">${f.bpm} BPM</span><span class="pill">${esc(K(f.k))}</span><span class="pill">${esc(f.t)}</span></div>
-  <p>${esc((T.sound||{})[f.n]||f.s)}</p><div class="row" style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap"><a class="btn red" href="${f.u}" target="_blank" rel="noopener">${T.lease_from}</a><button class="btn" data-i="${B.indexOf(f)}">${T.listen}</button></div></div>`}}
+  <p>${esc((T.sound||{})[f.n]||f.s)}</p><div class="row" style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap"><a class="btn red" href="${f.u}" target="_blank" rel="noopener">${T.lease_from}</a><button class="btn" data-i="${B.indexOf(f)}">${T.listen}</button><button class="btn fav fav-b${FAV.has(slug(f))?' on':''}" type="button" data-fav="${slug(f)}" aria-pressed="${FAV.has(slug(f))}" aria-label="${T.fav_add}: ${esc(f.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.4 4.5 6.2 4.5c2.2 0 3.7 1.2 4.6 2.6l1.2 1.7 1.2-1.7c.9-1.4 2.4-2.6 4.6-2.6 3.8 0 5.8 3.9 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></button></div></div>`}}
 feat();
 
 // filters
 const artists=[...new Set(B.map(b=>b.a))].sort((a,b)=>B.filter(x=>x.a==b).length-B.filter(x=>x.a==a).length);
 let flt='All';
-$('#ctrl').insertAdjacentHTML('afterbegin',['All',...artists].map(a=>`<button class="chip${a=='All'?' on':''}" data-a="${esc(a)}">${esc(a=='All'?T.all_chip:a)}</button>`).join(''));
+{const w=new URLSearchParams(location.search).get('w');if(w){window.SHARED=new Set(w.split(',').filter(Boolean));flt='__sh'}}
+
+$('#ctrl').insertAdjacentHTML('afterbegin',['All',...artists].map(a=>`<button class="chip${a=='All'?' on':''}" data-a="${esc(a)}">${esc(a=='All'?T.all_chip:a)}</button>`).join('')+`<button class="chip favchip" data-a="__fav">♥ ${T.fav_chip} <b id="favn"></b></button><button class="chip" data-a="__sh" id="shchip" hidden>♥ ${T.fav_shared}</button>`);
 $('#ctrl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;flt=c.dataset.a;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==c));render()});
 $('#q').addEventListener('input',render);
-const slug=b=>b.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 $('#mood').insertAdjacentHTML('beforeend',[...new Set(B.map(b=>b.t))].sort().map(t=>`<option>${esc(t)}</option>`).join(''));
 $('#sort').addEventListener('change',render);$('#mood').addEventListener('change',render);
 $('#rnd').addEventListener('click',()=>{if(live.length)openB(B.indexOf(live[Math.floor(Math.random()*live.length)]))});
 
 function card(b,locked){const i=B.indexOf(b),isNew=!locked&&(now()-rel(b))<36e5*24*2;
   return `<article class="card${locked?' lock':''}"><div class="cv" ${locked?`data-drop="${T.drops.replace('{d}',fmt(rel(b)))}"`:`data-i="${i}"`}><img loading="lazy" src="/${b.c}" alt="${locked?T.upcoming:esc(b.n)+' '+T.cover}">
-  ${locked?'':`<span class="tag${isNew?' new':''}">${isNew?T.new:esc(b.t)}</span><div class="play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div>`}</div>
+  ${locked?'':`<span class="tag${isNew?' new':''}">${isNew?T.new:esc(b.t)}</span><button class="fav${FAV.has(slug(b))?' on':''}" type="button" data-fav="${slug(b)}" aria-pressed="${FAV.has(slug(b))}" aria-label="${T.fav_add}: ${esc(b.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.4 4.5 6.2 4.5c2.2 0 3.7 1.2 4.6 2.6l1.2 1.7 1.2-1.7c.9-1.4 2.4-2.6 4.6-2.6 3.8 0 5.8 3.9 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></button><div class="play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div>`}</div>
   <div class="cb"><h4>${locked?T.soon:`<a href="${LP}/beats/${slug(b)}/">${esc(b.n)}</a>`}</h4><div class="ty">${esc(b.a)} Type Beat</div><div class="sp">${b.bpm} BPM · ${esc(K(b.k))}</div>
   ${locked?'':`<div class="act"><button class="btn sm" data-i="${i}">${T.play}</button><a class="btn sm red" href="${b.u}" target="_blank" rel="noopener">${T.lease20}</a></div>`}</div></article>`}
 function render(){const q=$('#q').value.trim().toLowerCase();
-  const m=b=>(flt=='All'||b.a==flt)&&(!q||[b.n,b.a,b.t,b.k,b.s].join(' ').toLowerCase().includes(q));
+  const SH=window.SHARED,m=b=>(flt=='All'||b.a==flt||(flt=='__fav'&&FAV.has(slug(b)))||(flt=='__sh'&&SH&&SH.has(slug(b))))&&(!q||[b.n,b.a,b.t,b.k,b.s].join(' ').toLowerCase().includes(q));
   const st=$('#mood').value,so=$('#sort').value,m2=b=>m(b)&&(!st||b.t==st);
   const cmp={new:(a,b)=>rel(b)-rel(a),bpmu:(a,b)=>a.bpm-b.bpm,bpmd:(a,b)=>b.bpm-a.bpm,az:(a,b)=>a.n.localeCompare(b.n)}[so];
-  const L=live.filter(m2).sort(cmp),S=soon.filter(m2).slice(0,q||st||flt!='All'?99:4);
+  const L=live.filter(m2).sort(cmp),S=flt.startsWith('__')?[]:soon.filter(m2).slice(0,q||st||flt!='All'?99:4);window.QUEUE=L;
   $('#grid').innerHTML=L.map(b=>card(b,false)).join('')+S.map(b=>card(b,true)).join('')||`<p style="color:var(--mu)">${T.none}</p>`;
-  $('#count').textContent=T.count.replace('{l}',live.length).replace('{s}',soon.length)}
+  $('#count').textContent=T.count.replace('{l}',live.length).replace('{s}',soon.length);favUI(L)}
 render();
 tick();setInterval(tick,1000);
 
 // newsletter popup (once per visitor)
 {let seen=false;try{seen=localStorage.nlpop==='1'}catch(e){}
  const hide=()=>{$('#pop').classList.remove('on');try{localStorage.nlpop='1'}catch(e){}};
- if(!seen)setTimeout(()=>{if(!$('#md').classList.contains('on'))$('#pop').classList.add('on')},30000);
+ if(!seen)setTimeout(()=>{if(!$('#md').classList.contains('on')&&$('#dock').hidden)$('#pop').classList.add('on')},30000);
  $('#popx').addEventListener('click',hide);$('#popgo').addEventListener('click',hide);}
 
 // links
@@ -390,14 +460,50 @@ $('#links-grid').innerHTML=LK.map(([n,s,u])=>`<a class="lk" href="${u}" target="
 
 // modal (2-click YouTube privacy)
 let ytOK=false;try{ytOK=sessionStorage.yt==='1'}catch(e){}
-function openB(i){const b=B[i];window.gcEvent?.('play-'+slug(b),1);
+function openB(i){if(window.dockPlay)return dockPlay(i);openModal(i)}
+function openModal(i){const b=B[i];window.gcEvent?.('play-'+slug(b),1);
   const embed=()=>{$('#vid').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.yt}?autoplay=1&rel=0" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen title="${esc(b.n)}"></iframe>`};
   if(ytOK)embed();else{$('#vid').innerHTML=`<div class="consent" style="background-image:url(/${b.c})"><div><div class="kicker">${esc(b.a)} Type Beat</div><h4 class="display" style="font-size:2.6rem;margin:.2em 0">${esc(b.n)}</h4><p>${T.consent} <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn red" id="ok">${T.play_yt}</button></div></div>`;
     $('#ok').onclick=()=>{ytOK=true;try{sessionStorage.yt='1'}catch(e){};embed()}}
   $('#mdf').innerHTML=`<div><h4>${esc(b.n)}</h4><span>${esc(b.a)} Type Beat · ${b.bpm} BPM · ${esc(K(b.k))}</span></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="https://www.beatstars.com/beekbeats/tracks" target="_blank" rel="noopener">${T.free_dl}</a><a class="btn sm red" href="${b.u}" target="_blank" rel="noopener">${T.lease_from}</a></div>`;
   $('#md').classList.add('on')}
+// ---- dock player (YouTube IFrame API, loaded only after consent) ----
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+let YTP=null,cur=-1,ytReady=null,dkMin=false;const dock=$('#dock');$('#dkpp').innerHTML=PLAY;
+const loadYT=()=>ytReady||(ytReady=new Promise(r=>{window.onYouTubeIframeAPIReady=r;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}));
+function setPP(p){$('#dkpp').innerHTML=p?PAUSE:PLAY;const v=document.getElementById('vinyl');if(v)v.classList.toggle('playing',!!p&&live[0]===B[cur])}
+function dockShow(b){dock.hidden=false;document.body.classList.add('dockon');$('#pop').classList.remove('on');const sg=document.getElementById('sug');if(sg)sg.hidden=true;
+  $('#dki').src='/'+b.c;$('#dkt').textContent=b.n;$('#dks').textContent=b.a+' Type Beat · '+b.bpm+' BPM';$('#dkl').href=b.u;
+  const f=$('#dkf'),s=slug(b);f.dataset.fav=s;f.classList.toggle('on',FAV.has(s));f.setAttribute('aria-pressed',FAV.has(s));setMin(false)}
+async function startYT(b){$('#dkv').innerHTML='<div id="dkplayer"></div>';await loadYT();
+  YTP=new YT.Player('dkplayer',{host:'https://www.youtube-nocookie.com',videoId:b.yt,playerVars:{autoplay:1,rel:0,playsinline:1,modestbranding:1},
+    events:{onStateChange:e=>{setPP(e.data===1);if(e.data===0)step(1)}}})}
+window.dockPlay=function(i){const b=B[i];cur=i;window.gcEvent?.('play-'+slug(b),1);dockShow(b);
+  if(!ytOK){$('#dkv').innerHTML=`<div class="consent" style="background-image:url(/${b.c})"><div><p>${T.consent} <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn red sm" id="dkok" type="button">${T.play_yt}</button></div></div>`;
+    $('#dkok').onclick=()=>{ytOK=true;try{sessionStorage.yt='1'}catch(e){};startYT(B[cur])};return}
+  if(YTP&&YTP.loadVideoById)YTP.loadVideoById(b.yt);else startYT(b)};
+function step(d){const Q=(window.QUEUE&&window.QUEUE.length)?window.QUEUE:live;let k=Q.indexOf(B[cur]);k=k<0?0:(k+d+Q.length)%Q.length;dockPlay(B.indexOf(Q[k]))}
+function setMin(m){dkMin=m;dock.classList.toggle('min',m);$('#dkmin').setAttribute('aria-expanded',!m);if(m){try{YTP&&YTP.pauseVideo()}catch(e){}}}
+$('#dkprev').onclick=()=>step(-1);$('#dknext').onclick=()=>step(1);
+$('#dkpp').onclick=()=>{if(dkMin)setMin(false);if(!YTP||!YTP.getPlayerState)return;YTP.getPlayerState()===1?YTP.pauseVideo():YTP.playVideo()};
+$('#dkmin').onclick=()=>{setMin(!dkMin);if(!dkMin){try{YTP&&YTP.playVideo()}catch(e){}}};
+$('#dkx').onclick=()=>{try{YTP&&YTP.stopVideo()}catch(e){};dock.hidden=true;document.body.classList.remove('dockon');setPP(false)};
+
+// ---- beat of the week ----
+{const wk=(()=>{const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+String(Math.ceil(((t-y)/864e5+1)/7)).padStart(2,'0')})();
+ let voted=null;try{const v=JSON.parse(localStorage.vote||'null');if(v&&v.w===wk)voted=v.s}catch(e){}
+ const opts=live.slice(0,6);
+ const draw=()=>{$('#votes').innerHTML=opts.map(b=>{const s=slug(b),me=voted===s;return `<div class="vc${me?' me':''}"><button class="vcv" type="button" data-i="${B.indexOf(b)}" aria-label="${T.play.replace('▶ ','')} ${esc(b.n)}"><img loading="lazy" src="/${b.c}" alt=""><span class="vpl">${PLAY}</span></button><b>${esc(b.n)}</b><span>${esc(b.a)} Type Beat</span><button class="btn sm${me?' red':''}" type="button" data-vote="${s}"${voted?' disabled':''}>${me?T.vote_done:T.vote_btn}</button></div>`}).join('');$('#vthx').hidden=!voted};
+ draw();
+ document.addEventListener('click',e=>{const v=e.target.closest('[data-vote]');if(!v||voted)return;voted=v.dataset.vote;try{localStorage.vote=JSON.stringify({w:wk,s:voted})}catch(x){};window.gcEvent?.('vote-'+wk+'-'+voted,1);draw()});
+ const W=window.POTW,wb=W&&B.find(b=>slug(b)===W.slug&&rel(b)<=now());
+ if(wb){const el=$('#winner');el.hidden=false;el.innerHTML=`<img src="/${wb.c}" alt=""><div><div class="kicker">🏆 ${T.vote_winner}</div><b>${esc(wb.n)}</b><span>${esc(wb.a)} Type Beat</span></div><button class="btn sm red" type="button" data-i="${B.indexOf(wb)}">${T.play}</button>`}
+ if(opts.length<2)$('#vote').hidden=true}
+
 function close(){$('#md').classList.remove('on');$('#vid').innerHTML=''}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t&&!t.closest('.lock'))openB(+t.dataset.i);
+document.addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){e.preventDefault();toggleFav(fv.dataset.fav);return}
+  if(e.target.closest('#favshare')){const u=location.origin+location.pathname+'?w='+[...FAV].join(',');navigator.clipboard?.writeText(u);const ts=$('#toast');ts.textContent=T.fav_copied;ts.classList.add('on');setTimeout(()=>ts.classList.remove('on'),1600);return}
+  const t=e.target.closest('[data-i]');if(t&&!t.closest('.lock'))openB(+t.dataset.i);
   const c=e.target.closest('.code');if(c){navigator.clipboard?.writeText(c.textContent);const ts=$('#toast');ts.textContent=T.copied.replace('{c}',c.textContent);ts.classList.add('on');setTimeout(()=>ts.classList.remove('on'),1600)}});
 $('#mx').onclick=close;$('#md').onclick=e=>{if(e.target.id=='md')close()};addEventListener('keydown',e=>{if(e.key=='Escape')close()});
 

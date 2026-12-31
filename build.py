@@ -28,7 +28,8 @@ STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg
 RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
 JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
           "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
-          "l_all", "consent", "play_yt", "free_dl", "copied", "all_chip"]
+          "l_all", "consent", "play_yt", "free_dl", "copied", "all_chip", "fav_add", "fav_chip", "fav_empty",
+          "fav_copied", "fav_count", "fav_shared", "vote_btn", "vote_done", "vote_winner"]
 IG = '<a href="https://www.instagram.com/beekbeats" target="_blank" rel="noopener" style="text-decoration:underline">@beekbeats</a>'
 
 e = lambda s: html.escape(str(s), quote=True)
@@ -221,7 +222,8 @@ def main():
         elif p.exists():
             shutil.copy2(p, OUT / f)
     (OUT / ".nojekyll").write_text("")
-    (OUT / "beats.js").write_text("window.BEATS=" + json.dumps(beats, ensure_ascii=False) + ";\n")
+    potw = json.loads((ROOT / "potw.json").read_text()) if (ROOT / "potw.json").exists() else None
+    (OUT / "beats.js").write_text("window.BEATS=" + json.dumps(beats, ensure_ascii=False) + ";\nwindow.POTW=" + json.dumps(potw, ensure_ascii=False) + ";\n")
 
     index_tpl = (ROOT / "index.html").read_text()
     base = (ROOT / "base.html").read_text()

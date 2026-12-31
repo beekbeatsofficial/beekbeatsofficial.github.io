@@ -309,7 +309,7 @@ ARTIST = {
 # ---------- UI strings ----------
 UI = {}
 UI["en"] = dict(
- html_lang="en", menu="Menu", all_chip="All",
+ html_lang="en", p_prev='Previous beat', p_next='Next beat', p_toggle='Play/Pause', p_close='Close player', p_min='Minimize player', vote_kicker='Community vote', vote_h='Beat of the week', vote_p='Which of the latest drops is your favorite? Vote now – one vote per week. The winner gets featured.', vote_btn='Vote', vote_done='✓ Voted', vote_thanks='Thanks for voting! The winner is announced every Sunday.', vote_winner="Last week's winner", fav_add='Save to wishlist', fav_chip='Wishlist', fav_empty='Tap ♥ on a beat to save it to your wishlist.', fav_share='Copy wishlist link', fav_copied='Wishlist link copied', fav_count='{n} beats on your wishlist', fav_shared='Shared wishlist', menu="Menu", all_chip="All",
  meta_title="BeeKBeats – Type Beats by Prod. BeeK | Juice WRLD, Lil Peep, Drake & more",
  meta_desc="Dark, emotional type beats by Prod. BeeK – Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott & more. New beat every day at 6PM. Leases from $20, Buy 2 get 1 free.",
  og_title="BeeKBeats – Type Beats by Prod. BeeK",
@@ -389,7 +389,7 @@ UI["en"] = dict(
 )
 
 UI["de"] = dict(
- html_lang="de", menu="Menü", all_chip="Alle",
+ html_lang="de", p_prev='Vorheriger Beat', p_next='Nächster Beat', p_toggle='Play/Pause', p_close='Player schließen', p_min='Player minimieren', vote_kicker='Community-Voting', vote_h='Beat der Woche', vote_p='Welcher der neuesten Drops ist dein Favorit? Jetzt abstimmen – eine Stimme pro Woche. Der Gewinner wird gefeatured.', vote_btn='Abstimmen', vote_done='✓ Abgestimmt', vote_thanks='Danke fürs Abstimmen! Der Gewinner wird jeden Sonntag verkündet.', vote_winner='Gewinner der letzten Woche', fav_add='Auf die Merkliste', fav_chip='Merkliste', fav_empty='Tippe bei einem Beat auf ♥, um ihn auf deine Merkliste zu setzen.', fav_share='Merkliste-Link kopieren', fav_copied='Merkliste-Link kopiert', fav_count='{n} Beats auf deiner Merkliste', fav_shared='Geteilte Merkliste', menu="Menü", all_chip="Alle",
  meta_title="Type Beats kaufen – düster & emotional | BeeKBeats (Prod. BeeK)",
  meta_desc="Type Beats kaufen von Prod. BeeK: Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott & mehr – auch für Deutschrap. Jeden Tag ein neuer Beat um 18 Uhr. Leases ab 20 $, 2 kaufen 1 gratis.",
  og_title="BeeKBeats – Type Beats kaufen | Prod. BeeK",
@@ -465,7 +465,7 @@ UI["de"] = dict(
 )
 
 UI["fr"] = dict(
- html_lang="fr", menu="Menu", all_chip="Tous",
+ html_lang="fr", p_prev='Beat précédent', p_next='Beat suivant', p_toggle='Lecture/Pause', p_close='Fermer le lecteur', p_min='Réduire le lecteur', vote_kicker='Vote de la communauté', vote_h='Beat de la semaine', vote_p='Lequel des derniers beats est ton préféré ? Vote maintenant – une voix par semaine. Le gagnant sera mis en avant.', vote_btn='Voter', vote_done='✓ Voté', vote_thanks='Merci pour ton vote ! Le gagnant est annoncé chaque dimanche.', vote_winner='Gagnant de la semaine dernière', fav_add='Ajouter à ma liste', fav_chip='Ma liste', fav_empty="Touche ♥ sur un beat pour l'ajouter à ta liste.", fav_share='Copier le lien de ma liste', fav_copied='Lien de la liste copié', fav_count='{n} beats dans ta liste', fav_shared='Liste partagée', menu="Menu", all_chip="Tous",
  meta_title="Type Beats à acheter – sombres & émouvants | BeeKBeats (Prod. BeeK)",
  meta_desc="Achète des type beats de Prod. BeeK : Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott et plus. Un nouveau beat chaque jour à 18h. Leases dès 20 $, 2 achetés = 1 offert.",
  og_title="BeeKBeats – Type Beats par Prod. BeeK",
@@ -541,7 +541,7 @@ UI["fr"] = dict(
 )
 
 UI["es"] = dict(
- html_lang="es", menu="Menú", all_chip="Todos",
+ html_lang="es", p_prev='Beat anterior', p_next='Siguiente beat', p_toggle='Reproducir/Pausa', p_close='Cerrar reproductor', p_min='Minimizar reproductor', vote_kicker='Votación de la comunidad', vote_h='Beat de la semana', vote_p='¿Cuál de los últimos lanzamientos es tu favorito? Vota ahora: un voto por semana. El ganador será destacado.', vote_btn='Votar', vote_done='✓ Votado', vote_thanks='¡Gracias por votar! El ganador se anuncia cada domingo.', vote_winner='Ganador de la semana pasada', fav_add='Guardar en mi lista', fav_chip='Mi lista', fav_empty='Toca ♥ en un beat para guardarlo en tu lista.', fav_share='Copiar enlace de mi lista', fav_copied='Enlace de la lista copiado', fav_count='{n} beats en tu lista', fav_shared='Lista compartida', menu="Menú", all_chip="Todos",
  meta_title="Comprar Type Beats – oscuros y emotivos | BeeKBeats (Prod. BeeK)",
  meta_desc="Compra type beats de Prod. BeeK: Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott y más. Un beat nuevo cada día a las 18:00 (CET). Leases desde 20 $, compra 2 y llévate 1 gratis.",
  og_title="BeeKBeats – Type Beats por Prod. BeeK",
@@ -617,7 +617,7 @@ UI["es"] = dict(
 )
 
 UI["it"] = dict(
- html_lang="it", menu="Menu", all_chip="Tutti",
+ html_lang="it", p_prev='Beat precedente', p_next='Beat successivo', p_toggle='Play/Pausa', p_close='Chiudi player', p_min='Riduci player', vote_kicker='Voto della community', vote_h='Beat della settimana', vote_p='Qual è il tuo preferito tra le ultime uscite? Vota ora – un voto a settimana. Il vincitore sarà in evidenza.', vote_btn='Vota', vote_done='✓ Votato', vote_thanks='Grazie per aver votato! Il vincitore viene annunciato ogni domenica.', vote_winner='Vincitore della settimana scorsa', fav_add='Salva nella lista', fav_chip='La mia lista', fav_empty='Tocca ♥ su un beat per salvarlo nella tua lista.', fav_share='Copia link della lista', fav_copied='Link della lista copiato', fav_count='{n} beat nella tua lista', fav_shared='Lista condivisa', menu="Menu", all_chip="Tutti",
  meta_title="Comprare Type Beats – cupi ed emozionanti | BeeKBeats (Prod. BeeK)",
  meta_desc="Compra type beat di Prod. BeeK: Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott e altri. Un nuovo beat ogni giorno alle 18. Lease da 20 $, compri 2 e 1 è in omaggio.",
  og_title="BeeKBeats – Type Beats di Prod. BeeK",
@@ -693,7 +693,7 @@ UI["it"] = dict(
 )
 
 UI["ru"] = dict(
- html_lang="ru", menu="Меню", all_chip="Все",
+ html_lang="ru", p_prev='Предыдущий бит', p_next='Следующий бит', p_toggle='Пуск/Пауза', p_close='Закрыть плеер', p_min='Свернуть плеер', vote_kicker='Голосование', vote_h='Бит недели', vote_p='Какой из новых битов твой любимый? Голосуй – один голос в неделю. Победитель попадёт в топ.', vote_btn='Голосовать', vote_done='✓ Голос принят', vote_thanks='Спасибо за голос! Победителя объявляем каждое воскресенье.', vote_winner='Победитель прошлой недели', fav_add='В избранное', fav_chip='Избранное', fav_empty='Нажми ♥ на бите, чтобы добавить его в избранное.', fav_share='Скопировать ссылку на избранное', fav_copied='Ссылка скопирована', fav_count='Битов в избранном: {n}', fav_shared='Общий список', menu="Меню", all_chip="Все",
  meta_title="Купить тайп-биты – мрачные и эмоциональные | BeeKBeats (Prod. BeeK)",
  meta_desc="Купить тайп-биты от Prod. BeeK: Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott и другие. Новый бит каждый день в 18:00 (CET). Лизинг от 20 $, купи 2 – третий бесплатно.",
  og_title="BeeKBeats – тайп-биты от Prod. BeeK",
