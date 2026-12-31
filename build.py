@@ -301,7 +301,7 @@ def main():
                 LANG=lang, TITLE=e(title), DESC=e(desc), CANON=SITE + paths[lang], HREFLANG=hreflang(paths), IMG=img,
                 OGTYPE=ogtype, LOCALE=I.LOCALE[lang], LD=ld({"@context": "https://schema.org", "@graph": ld_graph}),
                 LANGCSS=LANGCSS, HOME=lp + "/", SOC=soc, LANGSW=langsw(lang, paths), SUGGEST=suggest(lang, paths),
-                BODY=body, MADE_AI=u["made_ai"], SCRIPTS=scripts, BURGER=burger(lang), MNAV=mnav(lang, False)))
+                BODY=body, SCRIPTS=scripts, BURGER=burger(lang), MNAV=mnav(lang, False)))
 
         hub = (U["hub_h"], f"{lp}/type-beats/")
 
