@@ -24,7 +24,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE = "https://beekbeats.de"
 TZ = ZoneInfo("Europe/Berlin")
-STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers"]
+STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js"]
 RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
 JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
           "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
@@ -67,6 +67,22 @@ def ld(obj):
 
 # ---------- language plumbing ----------
 LANGCSS = """
+.acct{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mu);cursor:pointer;margin-right:10px;position:relative;transition:.2s}
+.acct:hover,.acct:focus-visible{color:#fff;border-color:var(--tx)}.acct svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.acct.on{color:#fff;border-color:var(--ac)}.acct.on::after{content:"";position:absolute;top:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:var(--ac);border:2px solid var(--bg,#0a0a0b)}
+.acm{margin:auto;width:min(420px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;background:#121214;color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:30px 26px 22px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.acm::backdrop{background:rgba(0,0,0,.66);backdrop-filter:blur(4px)}
+.acm h3{font-family:Anton,'Oswald Cyr',Impact,sans-serif;font-weight:400;font-size:2rem;line-height:1.05;margin:.15em 0 .3em;letter-spacing:.01em;word-break:break-word}
+.acm .acs{color:var(--mu);font-size:.92rem;margin:0 0 18px}.acm .acw{width:100%;justify-content:center;margin-top:10px;display:flex;align-items:center;gap:10px;box-sizing:border-box}
+.acm .acg{background:#fff;color:#111;border-color:#fff}.acm .acg svg{width:18px;height:18px}
+.acx{position:absolute;top:12px;right:14px;background:none;border:0;color:var(--mu);font-size:1.7rem;cursor:pointer;line-height:1}.acx:hover{color:#fff}
+.acor{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:.78rem;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.1em}.acor::before,.acor::after{content:"";flex:1;height:1px;background:var(--line)}
+.acl{display:block;margin-top:10px}.acl span{display:block;font-size:.78rem;font-weight:700;color:var(--mu);margin-bottom:5px}
+.acl input{width:100%;box-sizing:border-box;background:#0b0b0c;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:.75em .9em;font:inherit}.acl input:focus{outline:none;border-color:var(--ac)}
+.acc{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:.85rem;color:var(--tx);cursor:pointer}.acc input{margin-top:3px;accent-color:var(--ac);width:16px;height:16px;flex:none}
+.acrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.aclink{background:none;border:0;padding:0;color:var(--mu);font:inherit;font-size:.84rem;text-decoration:underline;cursor:pointer}.aclink:hover{color:#fff}.acdel:hover{color:#ff6b6b}
+.acmsg{min-height:1.2em;font-size:.85rem;margin:12px 0 0;color:#8fe3a1}.acmsg.bad{color:#ff7b7b}.acp{font-size:.74rem;color:var(--mu);margin:10px 0 0}.acp a{text-decoration:underline}
+@media(max-width:640px){.acct{margin-right:0}}@media(max-width:420px){.hd>.btn.red.sm{display:none}}
 .lang{position:relative;margin-right:10px}
 .lang summary{list-style:none;cursor:pointer;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:999px;display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:var(--mu);user-select:none}
 .lang summary::-webkit-details-marker{display:none}
@@ -150,8 +166,9 @@ def mnav(lang, home):
     items = [(u["nav_beats"], h + "#beats", ""), (u["nav_shop"], h + "#shop", ""), (u["nav_artists"], lp + "/type-beats/", ""),
              (u["nav_licenses"], h + "#licenses", ""), (u["nav_deals"], h + "#deals", ""),
              (u["nav_custom"], h + "#custom", ""), (u["nav_links"], h + "#links", ""),
-             (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📩 Newsletter – 25 %", "https://eepurl.com/jAlXQtTiEg", "sub")]
-    links = "".join(f'<a href="{href}"{" class=\"sub\"" if c else ""}'
+             (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📩 Newsletter – 25 %", "https://eepurl.com/jAlXQtTiEg", "sub"),
+             ("👤 " + u["acc_in"] + " / " + u["acc_up"], h + "#account", "acct")]
+    links = "".join(f'<a href="{href}"{" class=\"sub\"" if c else ""}{" data-acct" if c == "acct" and home else ""}'
                     f'{" target=\"_blank\" rel=\"noopener\"" if href.startswith("http") else ""}>{t}</a>' for t, href, c in items)
     return (f'<div class="mnav" id="mnav" hidden><nav aria-label="{e(I.UI[lang]["menu"])}">{links}</nav></div>\n<script>\n{{'
             "const b=document.getElementById('burger'),m=document.getElementById('mnav');"
@@ -287,6 +304,7 @@ def main():
         d.update(LOCALE=I.LOCALE[lang], CANON=SITE + paths[lang], HREFLANG=hreflang(paths), LD=ld(home_ld),
                  LANGSW=langsw(lang, paths), SUGGEST=suggest(lang, paths), LANGCSS=LANGCSS,
                  TJS=json.dumps(dict({k: U[k] for k in JSKEYS}, keys={x["k"]: I.key(lang, x["k"]) for x in beats}, sound={} if lang == "en" else {x["n"]: I.SOUND[x["n"]][lang] for x in beats}), ensure_ascii=False).replace("</", "<\\/"),
+                 TAJS=json.dumps({k: U[k] for k in I.ACC["en"]}, ensure_ascii=False).replace("</", "<\\/"),
                  LP=lp, JSLOC=I.JSLOCALE[lang], GUIDE_URL=guide_paths[lang],
                  LIC_CARDS=lic_cards(lang, "https://www.beatstars.com/beekbeats/tracks"), ARTIST_SECTION=artist_section,
                  BURGER=burger(lang), MNAV=mnav(lang, True))
