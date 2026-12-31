@@ -842,6 +842,45 @@ for _l in ACC:
 _missing = {l: sorted(set(ACC["en"]) - set(ACC[l])) for l in ACC}
 assert not any(_missing.values()), _missing
 
+# ---------- app / push strings ----------
+APP = {
+ "en": dict(push_btn="🔔 Drop alert", push_on="🔔 Drop alert on", push_ok="Done! You'll get a notification with every new drop at 6PM.", push_off="Drop alert turned off.",
+   push_denied="Notifications are blocked in your browser settings.", push_unsup="Your browser doesn't support notifications here. On iPhone: add the site to your home screen first, then open it from there.",
+   push_err="That didn't work – please try again later.", app_install="📲 Install app", app_ios="On iPhone/iPad: tap Share ⬆️ → “Add to Home Screen”.",
+   app_other="Open your browser menu (⋮) → “Install app” or “Add to Home screen”.", app_done="App installed – find BeeKBeats on your home screen.",
+   app_desc="Dark & emotional type beats by Prod. BeeK – new beat every day at 6PM.", sc_wish="Wishlist", sc_shop="Shop"),
+ "de": dict(push_btn="🔔 Drop-Alarm", push_on="🔔 Drop-Alarm an", push_ok="Fertig! Du bekommst bei jedem neuen Drop um 18 Uhr eine Nachricht.", push_off="Drop-Alarm ausgeschaltet.",
+   push_denied="Benachrichtigungen sind in deinen Browser-Einstellungen blockiert.", push_unsup="Dein Browser unterstützt hier keine Benachrichtigungen. Auf dem iPhone: Seite zuerst zum Home-Bildschirm hinzufügen und von dort öffnen.",
+   push_err="Das hat nicht geklappt – bitte später nochmal versuchen.", app_install="📲 App installieren", app_ios="Auf iPhone/iPad: Teilen ⬆️ → „Zum Home-Bildschirm“.",
+   app_other="Browser-Menü (⋮) öffnen → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.", app_done="App installiert – du findest BeeKBeats auf deinem Startbildschirm.",
+   app_desc="Düstere, emotionale Type Beats von Prod. BeeK – jeden Tag um 18 Uhr ein neuer Beat.", sc_wish="Merkliste", sc_shop="Shop"),
+ "fr": dict(push_btn="🔔 Alerte drop", push_on="🔔 Alerte drop activée", push_ok="C'est fait ! Tu recevras une notification à chaque nouveau drop à 18 h.", push_off="Alerte drop désactivée.",
+   push_denied="Les notifications sont bloquées dans les réglages de ton navigateur.", push_unsup="Ton navigateur ne prend pas en charge les notifications ici. Sur iPhone : ajoute d'abord le site à l'écran d'accueil, puis ouvre-le depuis là.",
+   push_err="Ça n'a pas marché – réessaie plus tard.", app_install="📲 Installer l'app", app_ios="Sur iPhone/iPad : Partager ⬆️ → « Sur l'écran d'accueil ».",
+   app_other="Ouvre le menu du navigateur (⋮) → « Installer l'application » ou « Ajouter à l'écran d'accueil ».", app_done="App installée – BeeKBeats est sur ton écran d'accueil.",
+   app_desc="Type beats sombres et émotionnels par Prod. BeeK – un nouveau beat chaque jour à 18 h.", sc_wish="Ma liste", sc_shop="Boutique"),
+ "es": dict(push_btn="🔔 Alerta de drop", push_on="🔔 Alerta activada", push_ok="¡Listo! Recibirás una notificación con cada nuevo drop a las 18:00.", push_off="Alerta de drop desactivada.",
+   push_denied="Las notificaciones están bloqueadas en los ajustes de tu navegador.", push_unsup="Tu navegador no admite notificaciones aquí. En iPhone: primero añade la web a la pantalla de inicio y ábrela desde ahí.",
+   push_err="No ha funcionado; inténtalo más tarde.", app_install="📲 Instalar app", app_ios="En iPhone/iPad: Compartir ⬆️ → «Añadir a pantalla de inicio».",
+   app_other="Abre el menú del navegador (⋮) → «Instalar aplicación» o «Añadir a pantalla de inicio».", app_done="App instalada: encontrarás BeeKBeats en tu pantalla de inicio.",
+   app_desc="Type beats oscuros y emocionales de Prod. BeeK: un beat nuevo cada día a las 18:00.", sc_wish="Mi lista", sc_shop="Tienda"),
+ "it": dict(push_btn="🔔 Avviso drop", push_on="🔔 Avviso attivo", push_ok="Fatto! Riceverai una notifica a ogni nuovo drop alle 18.", push_off="Avviso drop disattivato.",
+   push_denied="Le notifiche sono bloccate nelle impostazioni del browser.", push_unsup="Il tuo browser non supporta le notifiche qui. Su iPhone: aggiungi prima il sito alla schermata Home e aprilo da lì.",
+   push_err="Non ha funzionato: riprova più tardi.", app_install="📲 Installa l'app", app_ios="Su iPhone/iPad: Condividi ⬆️ → «Aggiungi alla schermata Home».",
+   app_other="Apri il menu del browser (⋮) → «Installa app» o «Aggiungi a schermata Home».", app_done="App installata: trovi BeeKBeats nella schermata Home.",
+   app_desc="Type beat cupi ed emotivi di Prod. BeeK – un nuovo beat ogni giorno alle 18.", sc_wish="La mia lista", sc_shop="Shop"),
+ "ru": dict(push_btn="🔔 Уведомления о дропах", push_on="🔔 Уведомления включены", push_ok="Готово! Будешь получать уведомление о каждом новом дропе в 18:00.", push_off="Уведомления выключены.",
+   push_denied="Уведомления заблокированы в настройках браузера.", push_unsup="Твой браузер здесь не поддерживает уведомления. На iPhone: сначала добавь сайт на экран «Домой» и открой его оттуда.",
+   push_err="Не получилось – попробуй позже.", app_install="📲 Установить приложение", app_ios="На iPhone/iPad: «Поделиться» ⬆️ → «На экран „Домой“».",
+   app_other="Открой меню браузера (⋮) → «Установить приложение» или «Добавить на главный экран».", app_done="Приложение установлено – BeeKBeats на главном экране.",
+   app_desc="Мрачные эмоциональные тайп-биты от Prod. BeeK – новый бит каждый день в 18:00.", sc_wish="Избранное", sc_shop="Магазин"),
+}
+for _l in APP:
+    UI[_l].update(APP[_l])
+    ACC[_l].update({k: v for k, v in APP[_l].items() if k.startswith(("push_", "app_"))})
+_missing = {l: sorted(set(APP["en"]) - set(APP[l])) for l in APP}
+assert not any(_missing.values()), _missing
+
 # sanity: every language has every key
 _missing = {l: sorted(set(UI["en"]) - set(UI[l])) for l in LANGS}
 assert not any(_missing.values()), _missing

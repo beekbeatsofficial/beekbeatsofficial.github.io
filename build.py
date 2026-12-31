@@ -25,7 +25,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE = "https://beekbeats.de"
 TZ = ZoneInfo("Europe/Berlin")
-STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js"]
+STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "sw.js", "icons"]
 RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
 JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
           "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
@@ -169,7 +169,9 @@ def mnav(lang, home):
              (u["nav_custom"], h + "#custom", ""), (u["nav_links"], h + "#links", ""),
              (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📖 " + AR.HUB["nav"][lang], f"{lp}/{AR.HUB['slug'][lang]}/", "sub"), ("📩 Newsletter – 25 %", "https://eepurl.com/jAlXQtTiEg", "sub"),
              ("👤 " + u["acc_in"] + " / " + u["acc_up"], h + "#account", "acct")]
-    links = "".join(f'<a href="{href}"{" class=\"sub\"" if c else ""}{" data-acct" if c == "acct" and home else ""}'
+    if home:
+        items += [(u["app_install"], "#app", "install"), (u["push_btn"], "#push", "push")]
+    links = "".join(f'<a href="{href}"{" class=\"sub\"" if c else ""}{" data-acct" if c == "acct" and home else ""}{" data-install" if c == "install" else ""}{" data-push" if c == "push" else ""}'
                     f'{" target=\"_blank\" rel=\"noopener\"" if href.startswith("http") else ""}>{t}</a>' for t, href, c in items)
     return (f'<div class="mnav" id="mnav" hidden><nav aria-label="{e(I.UI[lang]["menu"])}">{links}</nav></div>\n<script>\n{{'
             "const b=document.getElementById('burger'),m=document.getElementById('mnav');"
@@ -508,6 +510,21 @@ def main():
         write(paths[lang], page(paths, AR.HUB["title"][lang], AR.HUB["p"][lang], graph, body))
         if lang == "en":
             sitemap.append((paths, now.date().isoformat(), "monthly", "0.5"))
+
+    # ---- web app manifests (one per language) ----
+    for lang in I.LANGS:
+        U, lp = I.UI[lang], I.PREFIX[lang]
+        man = {"id": "/", "name": "BeeKBeats – Type Beats", "short_name": "BeeKBeats", "description": U["app_desc"],
+               "lang": lang, "start_url": f"{lp}/?s=app", "scope": "/", "display": "standalone",
+               "background_color": "#0a0a0b", "theme_color": "#0a0a0b", "categories": ["music", "entertainment"],
+               "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                         {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                         {"src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+               "shortcuts": [{"name": U["sc_shop"], "url": f"{lp}/?s=app#shop"},
+                             {"name": U["sc_wish"], "url": f"{lp}/?s=app#beats"}]}
+        d = OUT / lp.strip("/") if lp else OUT
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1))
 
     # ---- sitemap / robots ----
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',

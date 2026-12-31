@@ -16,7 +16,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const flag = { get: () => { try { return localStorage.acct === "1" } catch (e) { return false } },
                  set: v => { try { v ? localStorage.acct = "1" : localStorage.removeItem("acct") } catch (e) {} } };
-  let FB = null, user = null, mode = "in", wantNL = false, pushT = 0, busy = false;
+  let FB = null, user = null, anon = null, mode = "in", wantNL = false, pushT = 0, busy = false;
+  const VAPID = "BEwrnk_oYuCkyliR3ztJYX_D2LRwt74-9af4OEyLLdIckR586X2bESVRYZAzEa0I6dT8ue6R2tWcwXHKgkPjKlA";
 
   // ---------- modal ----------
   const dlg = document.createElement("dialog");
@@ -69,7 +70,7 @@
     const a = app.initializeApp(CFG);
     FB = { app, auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a) };
     FB.A.languageCode = LANG;
-    auth.onAuthStateChanged(FB.A, u => { user = u; flag.set(!!u); badge(); if (u) pull(); if (dlg.open && !busy) view() });
+    auth.onAuthStateChanged(FB.A, u => { anon = u && u.isAnonymous ? u : null; user = u && !u.isAnonymous ? u : null; flag.set(!!user); badge(); if (user) pull(); if (dlg.open && !busy) view() });
     return FB;
   }
   const ref = () => FB.fs.doc(FB.D, "users", user.uid);
@@ -142,6 +143,61 @@
   // ---------- header button ----------
   function badge() { document.querySelectorAll("[data-acct]").forEach(b => { b.classList.toggle("on", !!user); b.setAttribute("aria-label", user ? (user.email || t("acc_btn")) : t("acc_btn")) }) }
   document.addEventListener("click", e => { const b = e.target.closest("[data-acct]"); if (b) { e.preventDefault(); document.getElementById("mnav")?.hidden === false && document.querySelector(".burger")?.click(); open() } });
+  // ---------- shared helpers (vote, drop alert, install) ----------
+  async function anyUser() {   // logged-in user, else an anonymous session (only for vote / drop alert)
+    await load();
+    if (FB.A.currentUser) return FB.A.currentUser;
+    return (await FB.auth.signInAnonymously(FB.A)).user;
+  }
+  window.BKVOTE = async (w, s) => {
+    try { const u = await anyUser(); await FB.fs.setDoc(FB.fs.doc(FB.D, "votes", w + "_" + u.uid), { w, s, t: FB.fs.serverTimestamp() }) }
+    catch (e) { console.warn("vote", e) }
+  };
+  const toast = m => { const ts = document.getElementById("toast"); if (!ts) return alert(m); ts.textContent = m; ts.classList.add("on"); setTimeout(() => ts.classList.remove("on"), 3800) };
+  const pushOn = () => { try { return localStorage.push === "1" } catch (e) { return false } };
+  const pushUI = () => document.querySelectorAll("[data-push]").forEach(b => { const on = pushOn(); b.classList.toggle("on", on); b.textContent = t(on ? "push_on" : "push_btn"); b.setAttribute("aria-pressed", on) });
+  const swReg = () => navigator.serviceWorker.register("/sw.js");
+  async function pushToggle() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return toast(t("push_unsup"));
+    try {
+      await load();
+      const m = await import(CDN + "firebase-messaging.js");
+      if (!(await m.isSupported())) return toast(t("push_unsup"));
+      const msg = m.getMessaging(FB.app.getApp());
+      if (pushOn()) {
+        let tok = null; try { tok = localStorage.pushTok } catch (e) {}
+        await m.deleteToken(msg).catch(() => {});
+        if (tok) { await anyUser(); await FB.fs.deleteDoc(FB.fs.doc(FB.D, "push", tok)).catch(() => {}) }
+        try { localStorage.removeItem("push"); localStorage.removeItem("pushTok") } catch (e) {}
+        pushUI(); return toast(t("push_off"));
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") return toast(t("push_denied"));
+      const reg = await swReg(); await navigator.serviceWorker.ready;
+      const tok = await m.getToken(msg, { vapidKey: VAPID, serviceWorkerRegistration: reg });
+      if (!tok) return toast(t("push_err"));
+      await anyUser();
+      await FB.fs.setDoc(FB.fs.doc(FB.D, "push", tok), { lang: LANG, t: FB.fs.serverTimestamp() });
+      try { localStorage.push = "1"; localStorage.pushTok = tok } catch (e) {}
+      pushUI(); toast(t("push_ok")); window.gcEvent?.("push-on", 1);
+    } catch (e) { console.warn("push", e); toast(t("push_err")) }
+  }
+  let installEv = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e });
+  addEventListener("appinstalled", () => { installEv = null; toast(t("app_done")); window.gcEvent?.("app-installed", 1) });
+  async function install() {
+    if (installEv) { installEv.prompt(); await installEv.userChoice.catch(() => {}); installEv = null; return }
+    toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? t("app_ios") : t("app_other"));
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-push]")) { e.preventDefault(); pushToggle() }
+    else if (e.target.closest("[data-install]")) { e.preventDefault(); install() }
+  });
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (standalone) document.querySelectorAll("[data-install]").forEach(x => x.hidden = true);
+  if ("serviceWorker" in navigator && (standalone || pushOn())) swReg().catch(() => {});
+  pushUI();
+
   if (location.hash === "#account") { history.replaceState(null, "", location.pathname + location.search); open() }
   else if (flag.get()) load().catch(() => {});
 })();

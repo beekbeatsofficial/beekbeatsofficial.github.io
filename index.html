@@ -16,6 +16,8 @@
 {{HREFLANG}}
 <script type="application/ld+json">{{LD}}</script>
 <meta name="theme-color" content="#0a0a0b">
+<link rel="manifest" href="{{LP}}/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Ctext x='32' y='46' font-family='Impact,sans-serif' font-size='40' text-anchor='middle' fill='%23e14646'%3EB%3C/text%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Anton;src:url(/fonts/anton.woff2) format("woff2");font-display:swap}
@@ -58,7 +60,8 @@ nav a:hover{color:var(--tx)}
 .hero h1 em{font-style:normal;color:var(--ac)}
 .hero p.lead{max-width:560px;font-size:1.12rem;color:#cfcac2}
 .hero .row{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px;align-items:center}
-.next{margin-top:36px;display:inline-flex;gap:14px;align-items:center;padding:12px 18px 12px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(18,18,20,.7);backdrop-filter:blur(8px)}
+.nextrow{margin-top:36px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.bell{height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(18,18,20,.7);backdrop-filter:blur(8px);color:var(--tx);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;transition:.2s;animation:upIn .9s .95s cubic-bezier(.2,.7,0,1) both}.bell:hover{border-color:var(--tx)}.bell.on{border-color:var(--ac);color:#fff}
+.next{display:inline-flex;gap:14px;align-items:center;padding:12px 18px 12px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(18,18,20,.7);backdrop-filter:blur(8px)}
 .next img{width:52px;height:52px;border-radius:10px;object-fit:cover}
 .next small{display:block;color:var(--mu);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase}
 .next b{font-size:1rem}
@@ -289,7 +292,7 @@ body.dockon .pop{display:none}
       <a class="btn red" href="#beats">{{browse}}</a>
       <a class="btn" href="https://www.beatstars.com/beekbeats" target="_blank" rel="noopener">{{leases_from}}</a>
     </div>
-    <div class="next" id="next" hidden></div>
+    <div class="nextrow"><div class="next" id="next" hidden></div><button class="bell" type="button" data-push aria-pressed="false">{{push_btn}}</button></div>
   </div>
 </section>
 
@@ -510,7 +513,7 @@ $('#dkx').onclick=()=>{try{YTP&&YTP.stopVideo()}catch(e){};dock.hidden=true;docu
  const opts=live.slice(0,6);
  const draw=()=>{$('#votes').innerHTML=opts.map(b=>{const s=slug(b),me=voted===s;return `<div class="vc${me?' me':''}"><button class="vcv" type="button" data-i="${B.indexOf(b)}" aria-label="${T.play.replace('▶ ','')} ${esc(b.n)}"><img loading="lazy" src="/${b.c}" alt=""><span class="vpl">${PLAY}</span></button><b>${esc(b.n)}</b><span>${esc(b.a)} Type Beat</span><button class="btn sm${me?' red':''}" type="button" data-vote="${s}"${voted?' disabled':''}>${me?T.vote_done:T.vote_btn}</button></div>`}).join('');$('#vthx').hidden=!voted};
  draw();
- document.addEventListener('click',e=>{const v=e.target.closest('[data-vote]');if(!v||voted)return;voted=v.dataset.vote;try{localStorage.vote=JSON.stringify({w:wk,s:voted})}catch(x){};window.gcEvent?.('vote-'+wk+'-'+voted,1);draw()});
+ document.addEventListener('click',e=>{const v=e.target.closest('[data-vote]');if(!v||voted)return;voted=v.dataset.vote;try{localStorage.vote=JSON.stringify({w:wk,s:voted})}catch(x){};window.gcEvent?.('vote-'+wk+'-'+voted,1);window.BKVOTE?.(wk,voted);draw()});
  const W=window.POTW,wb=W&&B.find(b=>slug(b)===W.slug&&rel(b)<=now());
  if(wb){const el=$('#winner');el.hidden=false;el.innerHTML=`<img src="/${wb.c}" alt=""><div><div class="kicker">🏆 ${T.vote_winner}</div><b>${esc(wb.n)}</b><span>${esc(wb.a)} Type Beat</span></div><button class="btn sm red" type="button" data-i="${B.indexOf(wb)}">${T.play}</button>`}
  if(opts.length<2)$('#vote').hidden=true}
