@@ -380,7 +380,7 @@ body.dockon .pop{display:none}
 
 <footer><div class="wrap">
   <div>© <span id="yr"></span> BeeKBeats · Prod. BeeK</div>
-  <div style="display:flex;gap:22px"><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="https://linktr.ee/BeeKBeats" target="_blank" rel="noopener">Linktree</a></div>
+  <div style="display:flex;gap:22px"><a href="{{GUIDES_URL}}">{{GUIDES_NAV}}</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="https://linktr.ee/BeeKBeats" target="_blank" rel="noopener">Linktree</a></div>
 </div></footer>
 
 <div class="md" id="md"><button class="x" id="mx" aria-label="{{close}}">×</button><div class="mdb"><div class="vid" id="vid"></div><div class="mdf" id="mdf"></div></div></div>
@@ -566,15 +566,7 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
   }
 }
 </script>
-<script>
-{ // anonymous page/event counter (GoatCounter, no cookies, no device access)
-  const gc=(p,e)=>{try{if(location.hostname!=='beekbeats.de')return;const q=new URLSearchParams({p,rnd:Math.random().toString(36).slice(2)});if(e)q.set('e','true');else if(document.referrer)q.set('r',document.referrer);new Image().src='https://beekbeats.goatcounter.com/count?'+q}catch(x){}};
-  gc(location.pathname);
-  document.addEventListener('click',ev=>{const a=ev.target.closest('a[href],button');if(!a)return;const h=a.getAttribute('href')||'';const t=(a.dataset.gc||'');
-    if(t)gc(t,1);else if(/beatstars\.com\/beat\//.test(h))gc('lease'+location.pathname.replace(/\/$/,'')+'-'+h.split('/').pop(),1);else if(/^https?:/.test(h)&&!h.includes('beekbeats.de'))gc('out-'+new URL(h).hostname.replace(/^www\./,''),1)},true);
-  window.gcEvent=gc;
-}
-</script>
+<script src="/gc.js"></script>
 <script src="/account.js" defer></script>
 </body>
 </html>

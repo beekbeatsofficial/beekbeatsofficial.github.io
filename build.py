@@ -19,12 +19,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import i18n as I
+import articles as AR
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE = "https://beekbeats.de"
 TZ = ZoneInfo("Europe/Berlin")
-STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js"]
+STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js"]
 RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
 JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
           "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
@@ -166,7 +167,7 @@ def mnav(lang, home):
     items = [(u["nav_beats"], h + "#beats", ""), (u["nav_shop"], h + "#shop", ""), (u["nav_artists"], lp + "/type-beats/", ""),
              (u["nav_licenses"], h + "#licenses", ""), (u["nav_deals"], h + "#deals", ""),
              (u["nav_custom"], h + "#custom", ""), (u["nav_links"], h + "#links", ""),
-             (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📩 Newsletter – 25 %", "https://eepurl.com/jAlXQtTiEg", "sub"),
+             (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📖 " + AR.HUB["nav"][lang], f"{lp}/{AR.HUB['slug'][lang]}/", "sub"), ("📩 Newsletter – 25 %", "https://eepurl.com/jAlXQtTiEg", "sub"),
              ("👤 " + u["acc_in"] + " / " + u["acc_up"], h + "#account", "acct")]
     links = "".join(f'<a href="{href}"{" class=\"sub\"" if c else ""}{" data-acct" if c == "acct" and home else ""}'
                     f'{" target=\"_blank\" rel=\"noopener\"" if href.startswith("http") else ""}>{t}</a>' for t, href, c in items)
@@ -306,6 +307,7 @@ def main():
                  TJS=json.dumps(dict({k: U[k] for k in JSKEYS}, keys={x["k"]: I.key(lang, x["k"]) for x in beats}, sound={} if lang == "en" else {x["n"]: I.SOUND[x["n"]][lang] for x in beats}), ensure_ascii=False).replace("</", "<\\/"),
                  TAJS=json.dumps({k: U[k] for k in I.ACC["en"]}, ensure_ascii=False).replace("</", "<\\/"),
                  LP=lp, JSLOC=I.JSLOCALE[lang], GUIDE_URL=guide_paths[lang],
+                 GUIDES_URL=f"{lp}/{AR.HUB['slug'][lang]}/", GUIDES_NAV=AR.HUB["nav"][lang],
                  LIC_CARDS=lic_cards(lang, "https://www.beatstars.com/beekbeats/tracks"), ARTIST_SECTION=artist_section,
                  BURGER=burger(lang), MNAV=mnav(lang, True))
         home = fill(index_tpl, d)
@@ -456,6 +458,56 @@ def main():
         write(paths[lang], page(paths, U["g_title"], U["g_desc"], graph, body, ogtype="article"))
         if lang == "en":
             sitemap.append((paths, now.date().isoformat(), "monthly", "0.6"))
+
+        # ---- guide articles + hub ----
+        hub_paths = {l: f"{I.PREFIX[l]}/{AR.HUB['slug'][l]}/" for l in I.LANGS}
+        glink = f'<a href="{guide_paths[lang]}" style="text-decoration:underline;color:var(--tx)">{e(AR.GUIDE_LINK[lang])}</a>'
+        cards = []
+        for art in AR.ARTICLES:
+            paths = {l: f"{hub_paths[l]}{art['slug'][l]}/" for l in I.LANGS}
+            crumbs = [(U["home"], lp + "/"), (AR.HUB["h"][lang], hub_paths[lang]), (art["h"][lang], paths[lang])]
+            secs = "".join(f'<h2 style="font-size:1.35rem;margin:18px 0 0;color:var(--tx)">{e(h)}</h2>'
+                           f'<p>{e(t).replace("{guide}", glink)}</p>' for h, t in art["sec"][lang])
+            faqs = art["faq"][lang]
+            faq = ('<h2 class="display" style="font-size:2.2rem;margin:44px 0 14px">' + e(AR.FAQ_H[lang]) + '</h2><div class="faq">'
+                   + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faqs) + "</div>")
+            lic = (f'<div class="lic" style="margin-top:30px">{lic_cards(lang, "https://www.beatstars.com/beekbeats/tracks")}\n    </div>'
+                   f'<p class="deal">{u["lic_note"]}</p>') if art.get("lic") else ""
+            others = [o for o in AR.ARTICLES if o is not art]
+            more = "".join(f'<a class="btn" href="{hub_paths[lang]}{o["slug"][lang]}/">{e(o["h"][lang])} →</a>' for o in others)
+            body = f'''  {crumbs_html(crumbs)}
+  <article style="padding-top:26px">
+    <div class="kicker">{e(art["kicker"][lang])}</div><h1 class="display">{e(art["h"][lang])}</h1>
+    <div class="prose" style="margin-top:18px">{secs}</div>
+    {lic}
+    {faq}
+    <div class="row" style="margin-top:34px"><a class="btn red" href="{lp}/#beats">{u["g_cta"]}</a>{more}<a class="btn" href="{guide_paths[lang]}">{u["guide_link"]}</a></div>
+  </article>'''
+            graph = [{"@type": "Article", "headline": art["h"][lang], "description": art["desc"][lang], "inLanguage": lang,
+                      "author": {"@id": ORG["@id"]}, "publisher": {"@id": ORG["@id"]}, "url": SITE + paths[lang],
+                      "image": SITE + "/og.jpg", "datePublished": "2027-01-01", "dateModified": now.date().isoformat()},
+                     {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]},
+                     crumbs_ld(crumbs), ORG]
+            write(paths[lang], page(paths, art["title"][lang], art["desc"][lang], graph, body, ogtype="article"))
+            if lang == "en":
+                sitemap.append((paths, now.date().isoformat(), "monthly", "0.6"))
+            cards.append(f'<a class="acard" style="--ac2:#d64541;padding:26px" href="{paths[lang]}"><div class="kicker">{e(art["kicker"][lang])}</div>'
+                         f'<h2 style="font-size:1.5rem;margin:.3em 0">{e(art["h"][lang])}</h2><p style="color:var(--mu);margin:0 0 12px">{e(art["desc"][lang])}</p>'
+                         f'<span style="font-weight:700">{e(AR.HUB["read"][lang])}</span></a>')
+        cards.append(f'<a class="acard" style="padding:26px" href="{guide_paths[lang]}"><div class="kicker">{u["what_you_get"]}</div>'
+                     f'<h2 style="font-size:1.5rem;margin:.3em 0">{u["g_h"]}</h2><p style="color:var(--mu);margin:0 0 12px">{u["g_desc"]}</p>'
+                     f'<span style="font-weight:700">{e(AR.HUB["read"][lang])}</span></a>')
+        paths = hub_paths
+        crumbs = [(U["home"], lp + "/"), (AR.HUB["h"][lang], paths[lang])]
+        body = f'''  {crumbs_html(crumbs)}
+  <section style="padding-top:26px">
+    <h1 class="display">{e(AR.HUB["h"][lang])}</h1><p class="intro">{e(AR.HUB["p"][lang])}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">{"".join(cards)}</div>
+  </section>'''
+        graph = [{"@type": "CollectionPage", "name": AR.HUB["h"][lang], "inLanguage": lang, "url": SITE + paths[lang]}, crumbs_ld(crumbs), ORG]
+        write(paths[lang], page(paths, AR.HUB["title"][lang], AR.HUB["p"][lang], graph, body))
+        if lang == "en":
+            sitemap.append((paths, now.date().isoformat(), "monthly", "0.5"))
 
     # ---- sitemap / robots ----
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
