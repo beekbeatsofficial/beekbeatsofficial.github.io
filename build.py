@@ -25,7 +25,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE = "https://beekbeats.de"
 TZ = ZoneInfo("Europe/Berlin")
-STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "sw.js", "icons"]
+STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "sw.js", "icons", "dl"]
 RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
 JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
           "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
@@ -167,7 +167,7 @@ def mnav(lang, home):
     items = [(u["nav_beats"], h + "#beats", ""), (u["nav_shop"], h + "#shop", ""), (u["nav_artists"], lp + "/type-beats/", ""),
              (u["nav_licenses"], h + "#licenses", ""), (u["nav_deals"], h + "#deals", ""),
              (u["nav_custom"], h + "#custom", ""), (u["nav_links"], h + "#links", ""),
-             (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📖 " + AR.HUB["nav"][lang], f"{lp}/{AR.HUB['slug'][lang]}/", "sub"), ("📩 Newsletter – 25 %", "https://eepurl.com/jAlXQtTiEg", "sub"),
+             (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📖 " + AR.HUB["nav"][lang], f"{lp}/{AR.HUB['slug'][lang]}/", "sub"), (u["nl_menu"], "https://eepurl.com/jAlXQtTiEg", "sub"),
              ("👤 " + u["acc_in"] + " / " + u["acc_up"], h + "#account", "acct")]
     if home:
         items += [(u["app_install"], "#app", "install"), (u["push_btn"], "#push", "push")]
@@ -539,7 +539,7 @@ def main():
         sm.append(f"<url><loc>{SITE}{p}</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>")
     sm.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(sm) + "\n")
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /dl/\nSitemap: {SITE}/sitemap.xml\n")
     n = sum(1 for _ in OUT.rglob("index.html"))
     print(f"built {n} pages in {len(I.LANGS)} languages: {len(live)} beats live, {len(soon)} upcoming, "
           f"{len(artists)} artist pages at {now:%Y-%m-%d %H:%M %Z}")
