@@ -77,6 +77,19 @@ LANGCSS = """
 .sug{position:fixed;left:18px;bottom:18px;z-index:110;display:flex;align-items:center;gap:4px;background:#141416;border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);font-size:.85rem;font-weight:700;max-width:calc(100vw - 36px)}
 .sug[hidden]{display:none}
 @media(max-width:640px){.lang{margin-left:auto;margin-right:8px}.hd .lang~.btn{margin-left:0}}
+.burger{display:none;width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:transparent;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;margin-left:10px;padding:0;flex-shrink:0}
+.burger span{display:block;width:18px;height:2px;border-radius:2px;background:var(--tx);transition:transform .25s,opacity .25s}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}.burger[aria-expanded=true] span:nth-child(2){opacity:0}.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.burger:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mnav{position:fixed;inset:0;z-index:45;background:rgba(10,10,11,.97);backdrop-filter:blur(10px);padding:130px 26px 40px;overflow-y:auto}
+.mnav[hidden]{display:none}.mnav nav{display:block!important;margin:0 auto;max-width:560px}
+.mnav a{display:flex;justify-content:space-between;align-items:center;font:400 2.1rem/1.1 Anton,Impact,sans-serif;text-transform:uppercase;padding:14px 0;border-bottom:1px solid var(--line);color:var(--tx)}
+.mnav a::after{content:"→";font:700 1.1rem Mont,sans-serif;color:var(--ac)}.mnav a:hover,.mnav a:focus-visible{color:var(--ac)}
+.mnav a.sub{font:700 1rem Mont,sans-serif;text-transform:none;color:var(--mu)}
+body.mopen{overflow:hidden}
+@media(min-width:641px){.mnav{padding-top:110px}}
+@media(max-width:640px){.hd{column-gap:8px!important}.lang{margin-right:0!important}.burger{margin-left:2px}.logo{font-size:1.45rem!important}}
+[id]{scroll-margin-top:84px}@media(max-width:640px){[id]{scroll-margin-top:118px}}
 .sug a{color:var(--tx)}.sug a:hover{color:var(--ac)}.sug button{background:none;border:0;color:var(--mu);font-size:1.3rem;width:34px;height:34px;cursor:pointer}
 """
 GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
@@ -109,6 +122,28 @@ def suggest(lang, paths):
             "const m=w.find(x=>x===CUR||ALT[x]);if(m&&m!==CUR){const s=document.getElementById('sug'),a=document.getElementById('suga');"
             "a.textContent='🌐 '+ALT[m][0];a.href=ALT[m][1];a.lang=m;a.onclick=()=>sv('lang',m);s.hidden=false;"
             "document.getElementById('sugx').onclick=()=>{s.hidden=true;sv('sugx','1')}}}"
+            "}\n</script>")
+
+
+def burger(lang):
+    return (f'<button class="burger" id="burger" type="button" aria-label="{e(I.UI[lang]["menu"])}" aria-expanded="false" '
+            'aria-controls="mnav"><span></span><span></span><span></span></button>')
+
+
+def mnav(lang, home):
+    u, lp = ui(lang), I.PREFIX[lang]
+    h = "" if home else lp + "/"
+    items = [(u["nav_beats"], h + "#beats", ""), (u["nav_artists"], lp + "/type-beats/", ""),
+             (u["nav_licenses"], h + "#licenses", ""), (u["nav_deals"], h + "#deals", ""),
+             (u["nav_custom"], h + "#custom", ""), (u["nav_links"], h + "#links", ""),
+             (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📩 Newsletter – 25 %", "https://eepurl.com/jAlXQtTiEg", "sub")]
+    links = "".join(f'<a href="{href}"{" class=\"sub\"" if c else ""}'
+                    f'{" target=\"_blank\" rel=\"noopener\"" if href.startswith("http") else ""}>{t}</a>' for t, href, c in items)
+    return (f'<div class="mnav" id="mnav" hidden><nav aria-label="{e(I.UI[lang]["menu"])}">{links}</nav></div>\n<script>\n{{'
+            "const b=document.getElementById('burger'),m=document.getElementById('mnav');"
+            "const set=o=>{m.hidden=!o;b.setAttribute('aria-expanded',o);document.body.classList.toggle('mopen',o)};"
+            "b.addEventListener('click',()=>set(m.hidden));m.addEventListener('click',ev=>{if(ev.target.closest('a')||ev.target===m)set(false)});"
+            "addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!m.hidden){set(false);b.focus()}});"
             "}\n</script>")
 
 
@@ -221,7 +256,8 @@ def main():
                  LANGSW=langsw(lang, paths), SUGGEST=suggest(lang, paths), LANGCSS=LANGCSS,
                  TJS=json.dumps(dict({k: U[k] for k in JSKEYS}, keys={x["k"]: I.key(lang, x["k"]) for x in beats}, sound={} if lang == "en" else {x["n"]: I.SOUND[x["n"]][lang] for x in beats}), ensure_ascii=False).replace("</", "<\\/"),
                  LP=lp, JSLOC=I.JSLOCALE[lang], GUIDE_URL=guide_paths[lang],
-                 LIC_CARDS=lic_cards(lang, "https://www.beatstars.com/beekbeats/tracks"), ARTIST_SECTION=artist_section)
+                 LIC_CARDS=lic_cards(lang, "https://www.beatstars.com/beekbeats/tracks"), ARTIST_SECTION=artist_section,
+                 BURGER=burger(lang), MNAV=mnav(lang, True))
         home = fill(index_tpl, d)
         write(paths[lang], home)
         if lang == "en":
@@ -233,7 +269,7 @@ def main():
                 LANG=lang, TITLE=e(title), DESC=e(desc), CANON=SITE + paths[lang], HREFLANG=hreflang(paths), IMG=img,
                 OGTYPE=ogtype, LOCALE=I.LOCALE[lang], LD=ld({"@context": "https://schema.org", "@graph": ld_graph}),
                 LANGCSS=LANGCSS, HOME=lp + "/", SOC=soc, LANGSW=langsw(lang, paths), SUGGEST=suggest(lang, paths),
-                BODY=body, MADE_AI=u["made_ai"], SCRIPTS=scripts))
+                BODY=body, MADE_AI=u["made_ai"], SCRIPTS=scripts, BURGER=burger(lang), MNAV=mnav(lang, False)))
 
         hub = (U["hub_h"], f"{lp}/type-beats/")
 

@@ -309,7 +309,7 @@ ARTIST = {
 # ---------- UI strings ----------
 UI = {}
 UI["en"] = dict(
- html_lang="en", all_chip="All",
+ html_lang="en", menu="Menu", all_chip="All",
  meta_title="BeeKBeats – Type Beats by Prod. BeeK | Juice WRLD, Lil Peep, Drake & more",
  meta_desc="Dark, emotional type beats by Prod. BeeK – Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott & more. New beat every day at 6PM. Leases from $20, Buy 2 get 1 free.",
  og_title="BeeKBeats – Type Beats by Prod. BeeK",
@@ -389,7 +389,7 @@ UI["en"] = dict(
 )
 
 UI["de"] = dict(
- html_lang="de", all_chip="Alle",
+ html_lang="de", menu="Menü", all_chip="Alle",
  meta_title="Type Beats kaufen – düster & emotional | BeeKBeats (Prod. BeeK)",
  meta_desc="Type Beats kaufen von Prod. BeeK: Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott & mehr – auch für Deutschrap. Jeden Tag ein neuer Beat um 18 Uhr. Leases ab 20 $, 2 kaufen 1 gratis.",
  og_title="BeeKBeats – Type Beats kaufen | Prod. BeeK",
@@ -465,7 +465,7 @@ UI["de"] = dict(
 )
 
 UI["fr"] = dict(
- html_lang="fr", all_chip="Tous",
+ html_lang="fr", menu="Menu", all_chip="Tous",
  meta_title="Type Beats à acheter – sombres & émouvants | BeeKBeats (Prod. BeeK)",
  meta_desc="Achète des type beats de Prod. BeeK : Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott et plus. Un nouveau beat chaque jour à 18h. Leases dès 20 $, 2 achetés = 1 offert.",
  og_title="BeeKBeats – Type Beats par Prod. BeeK",
@@ -541,7 +541,7 @@ UI["fr"] = dict(
 )
 
 UI["es"] = dict(
- html_lang="es", all_chip="Todos",
+ html_lang="es", menu="Menú", all_chip="Todos",
  meta_title="Comprar Type Beats – oscuros y emotivos | BeeKBeats (Prod. BeeK)",
  meta_desc="Compra type beats de Prod. BeeK: Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott y más. Un beat nuevo cada día a las 18:00 (CET). Leases desde 20 $, compra 2 y llévate 1 gratis.",
  og_title="BeeKBeats – Type Beats por Prod. BeeK",
@@ -617,7 +617,7 @@ UI["es"] = dict(
 )
 
 UI["it"] = dict(
- html_lang="it", all_chip="Tutti",
+ html_lang="it", menu="Menu", all_chip="Tutti",
  meta_title="Comprare Type Beats – cupi ed emozionanti | BeeKBeats (Prod. BeeK)",
  meta_desc="Compra type beat di Prod. BeeK: Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott e altri. Un nuovo beat ogni giorno alle 18. Lease da 20 $, compri 2 e 1 è in omaggio.",
  og_title="BeeKBeats – Type Beats di Prod. BeeK",
@@ -693,7 +693,7 @@ UI["it"] = dict(
 )
 
 UI["ru"] = dict(
- html_lang="ru", all_chip="Все",
+ html_lang="ru", menu="Меню", all_chip="Все",
  meta_title="Купить тайп-биты – мрачные и эмоциональные | BeeKBeats (Prod. BeeK)",
  meta_desc="Купить тайп-биты от Prod. BeeK: Juice WRLD, Lil Peep, Drake, The Weeknd, Travis Scott и другие. Новый бит каждый день в 18:00 (CET). Лизинг от 20 $, купи 2 – третий бесплатно.",
  og_title="BeeKBeats – тайп-биты от Prod. BeeK",
