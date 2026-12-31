@@ -91,6 +91,19 @@ body.mopen{overflow:hidden}
 @media(min-width:641px){.mnav{padding-top:110px}}
 @media(max-width:640px){.hd{column-gap:8px!important}.lang{margin-right:0!important}.burger{margin-left:2px}.logo{font-size:1.45rem!important}}
 [id]{scroll-margin-top:84px}@media(max-width:640px){[id]{scroll-margin-top:118px}}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.acard{position:relative;display:block;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#121214;transition:transform .35s cubic-bezier(.2,.7,0,1),border-color .25s}
+.acard:hover{transform:translateY(-4px);border-color:var(--c)}
+.coll{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:1;gap:2px;background:#0a0a0b}
+.coll img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,0,1)}
+.acard:hover .coll img{transform:scale(1.06)}
+.coll.n1 img{grid-area:1/1/3/3}.coll.n2 img{grid-row:1/3}.coll.n3 img:first-child{grid-row:1/3}
+.acard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(10,10,11,.25) 55%,rgba(10,10,11,.95)),linear-gradient(135deg,var(--c) 0%,transparent 60%);mix-blend-mode:normal;opacity:.9;pointer-events:none}
+.acard::before{content:"";position:absolute;inset:0;background:var(--c);mix-blend-mode:color;opacity:.35;z-index:1;pointer-events:none;transition:opacity .4s}
+.acard:hover::before{opacity:.15}
+.acard .al{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.acard .al b{display:block;font:400 1.9rem/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.acard .al span{font-size:.8rem;font-weight:700;color:var(--c);filter:brightness(1.35)}
 .sug a{color:var(--tx)}.sug a:hover{color:var(--ac)}.sug button{background:none;border:0;color:var(--mu);font-size:1.3rem;width:34px;height:34px;cursor:pointer}
 """
 GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
@@ -195,6 +208,19 @@ ORG = {"@type": "MusicGroup", "@id": SITE + "/#beekbeats", "name": "BeeKBeats", 
                   "https://audiomack.com/beekbeats", "https://www.bandlab.com/beekbeats", "https://linktr.ee/BeeKBeats"]}
 
 
+ACOLOR = {"Juice WRLD": "#e14646", "The Weeknd": "#d11a3a", "Drake": "#3d6df2", "Playboi Carti": "#ff2a6d",
+          "Don Toliver": "#ff9f1c", "21 Savage": "#8d96a3", "Post Malone": "#f2c14e", "Travis Scott": "#c07a3f",
+          "Gunna": "#2ec4b6", "Future": "#8b3fd9", "Lil Peep": "#ff70a6"}
+
+
+def acard(lang, a, mine):
+    imgs = "".join(f'<img loading="lazy" src="/{e(b["c"])}" alt="">' for b in mine[:4])
+    n = min(len(mine), 4)
+    return (f'<a class="acard" href="{I.PREFIX[lang]}/type-beats/{slug(a)}/" style="--c:{ACOLOR.get(a, "#e14646")}">'
+            f'<div class="coll n{n}">{imgs}</div><div class="al"><b>{e(a)}</b>'
+            f'<span>{e(I.UI[lang]["beats_n"].format(c=len(mine)))} · Type Beats</span></div></a>')
+
+
 def card(lang, b):
     lp = I.PREFIX[lang]
     return (f'<a class="mc" href="{lp}/beats/{slug(b["n"])}/"><img loading="lazy" src="/{e(b["c"])}" '
@@ -246,7 +272,7 @@ def main():
         chips = "".join(f'<a href="{lp}/type-beats/{slug(a)}/">{e(a)}<small>{e(U["beats_n"].format(c=sum(b["a"] == a for b in live)))}</small></a>' for a in artists)
         artist_section = (f'<section id="artists" style="padding-top:40px"><div class="wrap">\n  <div class="sh rv"><div><div class="kicker">{u["artists_kicker"]}</div>'
                           f'<h2 class="display">{u["artists_h"]}</h2></div><a class="btn sm" href="{lp}/type-beats/">{u["artists_all"]}</a></div>\n'
-                          f'  <div class="arts rv">{chips}</div>\n</div></section>')
+                          f'  <div class="acards">{"".join(acard(lang, a, [b for b in live if b["a"] == a]) for a in artists)}</div>\n</div></section>')
         home_ld = {"@context": "https://schema.org", "@graph": [
             ORG, {"@type": "WebSite", "@id": SITE + "/#site", "name": "BeeKBeats", "url": SITE + "/",
                   "inLanguage": lang, "publisher": {"@id": ORG["@id"]}},
@@ -360,7 +386,7 @@ def main():
   </section>
   <section>
     <div class="kicker">{u["artists_kicker"]}</div><h2 class="display">{u["artists_h"]}</h2>
-    <div class="chips">{chips2}</div>
+    <div class="acards">{"".join(acard(lang, x, [b for b in live if b["a"] == x]) for x in artists if x != a)}</div>
     <div class="row"><a class="btn" href="{lp}/#beats">{u["all_beats_btn"]}</a><a class="btn" href="{guide_paths[lang]}">{u["guide_link"]}</a></div>
   </section>'''
             graph = [{"@type": "CollectionPage", "name": U["ar_h"].format(a=a), "url": SITE + paths[lang], "inLanguage": lang,
@@ -375,14 +401,12 @@ def main():
         # ---- artist hub ----
         paths = P("/type-beats/")
         crumbs = [(U["home"], lp + "/"), hub]
-        cards = "".join(
-            f'<a class="mc" href="{lp}/type-beats/{slug(a)}/"><img loading="lazy" src="/{e(next(b for b in live if b["a"] == a)["c"])}" alt="{e(a)} type beats"><b>{e(a)}</b>'
-            f'<span>{e(U["beats_n"].format(c=sum(b["a"] == a for b in live)))}</span></a>' for a in artists)
+        cards = "".join(acard(lang, a, [b for b in live if b["a"] == a]) for a in artists)
         body = f'''  {crumbs_html(crumbs)}
   <section style="padding-top:26px">
     <div class="kicker">Type Beats · Prod. BeeK</div><h1 class="display">{u["hub_h"]}</h1>
     <p class="intro">{u["hub_p"]}</p>
-    <div class="more">{cards}</div>
+    <div class="acards">{cards}</div>
     <div class="row"><a class="btn red" href="{lp}/#beats">{u["all_beats_btn"]}</a><a class="btn" href="{guide_paths[lang]}">{u["guide_link"]}</a></div>
   </section>'''
         graph = [{"@type": "CollectionPage", "name": U["hub_h"], "url": SITE + paths[lang], "inLanguage": lang},
