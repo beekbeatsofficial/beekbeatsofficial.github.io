@@ -909,22 +909,22 @@ for _l in KIT:
 
 # ---- site search ----
 SRCH = {
-    "en": dict(btn="Search", ph="Search beats, artists, moods, BPM…", none="Nothing found – try an artist, a mood (e.g. sad, guitar) or a BPM.",
+    "en": dict(share="Share", copied="Link copied", btn="Search", ph="Search beats, artists, moods, BPM…", none="Nothing found – try an artist, a mood (e.g. sad, guitar) or a BPM.",
                k_beat="Beat", k_artist="Artist", k_style="Style", k_guide="Guide", k_page="Info", quick="Quick picks", res="Results",
                hint="↑↓ select · Enter open · Esc close", contact="Imprint & contact"),
-    "de": dict(btn="Suche", ph="Beats, Artists, Stimmung, BPM suchen…", none="Nichts gefunden – probier einen Artist, eine Stimmung (z. B. sad, Gitarre) oder BPM.",
+    "de": dict(share="Teilen", copied="Link kopiert", btn="Suche", ph="Beats, Artists, Stimmung, BPM suchen…", none="Nichts gefunden – probier einen Artist, eine Stimmung (z. B. sad, Gitarre) oder BPM.",
                k_beat="Beat", k_artist="Artist", k_style="Stil", k_guide="Ratgeber", k_page="Info", quick="Schnellzugriff", res="Ergebnisse",
                hint="↑↓ auswählen · Enter öffnen · Esc schließen", contact="Impressum & Kontakt"),
-    "fr": dict(btn="Recherche", ph="Cherche beats, artistes, ambiance, BPM…", none="Aucun résultat – essaie un artiste, une ambiance (ex. sad, guitare) ou un BPM.",
+    "fr": dict(share="Partager", copied="Lien copié", btn="Recherche", ph="Cherche beats, artistes, ambiance, BPM…", none="Aucun résultat – essaie un artiste, une ambiance (ex. sad, guitare) ou un BPM.",
                k_beat="Beat", k_artist="Artiste", k_style="Style", k_guide="Guide", k_page="Info", quick="Accès rapide", res="Résultats",
                hint="↑↓ choisir · Entrée ouvrir · Échap fermer", contact="Mentions légales & contact"),
-    "es": dict(btn="Buscar", ph="Busca beats, artistas, mood, BPM…", none="Sin resultados – prueba un artista, un mood (p. ej. sad, guitarra) o un BPM.",
+    "es": dict(share="Compartir", copied="Enlace copiado", btn="Buscar", ph="Busca beats, artistas, mood, BPM…", none="Sin resultados – prueba un artista, un mood (p. ej. sad, guitarra) o un BPM.",
                k_beat="Beat", k_artist="Artista", k_style="Estilo", k_guide="Guía", k_page="Info", quick="Acceso rápido", res="Resultados",
                hint="↑↓ elegir · Enter abrir · Esc cerrar", contact="Aviso legal y contacto"),
-    "it": dict(btn="Cerca", ph="Cerca beat, artisti, mood, BPM…", none="Nessun risultato – prova un artista, un mood (es. sad, chitarra) o un BPM.",
+    "it": dict(share="Condividi", copied="Link copiato", btn="Cerca", ph="Cerca beat, artisti, mood, BPM…", none="Nessun risultato – prova un artista, un mood (es. sad, chitarra) o un BPM.",
                k_beat="Beat", k_artist="Artista", k_style="Stile", k_guide="Guida", k_page="Info", quick="Accesso rapido", res="Risultati",
                hint="↑↓ scegli · Invio apri · Esc chiudi", contact="Note legali e contatto"),
-    "ru": dict(btn="Поиск", ph="Ищи биты, артистов, настроение, BPM…", none="Ничего не найдено – попробуй артиста, настроение (напр. sad, гитара) или BPM.",
+    "ru": dict(share="Поделиться", copied="Ссылка скопирована", btn="Поиск", ph="Ищи биты, артистов, настроение, BPM…", none="Ничего не найдено – попробуй артиста, настроение (напр. sad, гитара) или BPM.",
                k_beat="Бит", k_artist="Артист", k_style="Стиль", k_guide="Гайд", k_page="Инфо", quick="Быстрый доступ", res="Результаты",
                hint="↑↓ выбрать · Enter открыть · Esc закрыть", contact="Импрессум и контакт"),
 }

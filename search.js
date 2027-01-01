@@ -155,4 +155,15 @@
     }
   });
   if (location.hash === '#search') { history.replaceState(null, '', location.pathname + location.search); open() }
+
+  // Share buttons (beat pages): native share sheet on phones, otherwise copy the link.
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-share]'); if (!b) return;
+    const url = b.dataset.share + '?s=share', title = b.dataset.shareTitle || document.title;
+    try { if (navigator.share) { await navigator.share({ title, url }); return } } catch (x) { if (x && x.name === 'AbortError') return }
+    try { await navigator.clipboard.writeText(url) } catch (x) { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove() }
+    const d = document.createElement('div'); d.textContent = '✓ ' + (b.dataset.copied || 'Link copied');
+    d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;border:1px solid #444;border-radius:10px;padding:10px 16px;font:600 14px/1.3 system-ui,sans-serif';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2500);
+  });
 })();

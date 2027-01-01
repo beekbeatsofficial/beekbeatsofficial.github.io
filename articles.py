@@ -195,6 +195,9 @@ GUIDE_LINK = {"en": "license guide", "de": "Lizenz-Guide", "fr": "guide des lice
               "it": "guida alle licenze", "ru": "«Лицензии на биты»"}
 FAQ_H = {"en": "FAQ", "de": "Häufige Fragen", "fr": "Questions fréquentes", "es": "Preguntas frecuentes", "it": "Domande frequenti", "ru": "Частые вопросы"}
 
+from articles_more import MORE as _MORE  # noqa: E402
+ARTICLES = ARTICLES + _MORE
+
 # sanity
 for _a in ARTICLES:
     for _f in ("slug", "title", "desc", "h", "kicker", "sec", "faq"):

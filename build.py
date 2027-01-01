@@ -26,7 +26,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE = "https://beekbeats.de"
 TZ = ZoneInfo("Europe/Berlin")
-STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "sw.js", "search.js", "icons", "dl"]
+STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "sw.js", "search.js", "icons", "dl", "1a052b191303d8e165ad68b44124e227.txt"]
 RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
 JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
           "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
@@ -450,7 +450,7 @@ def main():
       <h1 class="display">{e(b["n"])}</h1>
       <div class="meta"><span class="pill r">{e(b["t"])}</span><span class="pill">{b["bpm"]} BPM</span><span class="pill">{e(k)}</span><span class="pill">Prod. BeeK</span></div>
       <p>{e(sound)}</p>
-      <div class="row"><a class="btn red" href="{e(b["u"])}" target="_blank" rel="noopener">{u["lease_from"]}</a><a class="btn" href="{e(b["u"])}" target="_blank" rel="noopener">{u["free_tagged"]}</a></div>
+      <div class="row"><a class="btn red" href="{e(b["u"])}" target="_blank" rel="noopener">{u["lease_from"]}</a><a class="btn" href="{e(b["u"])}" target="_blank" rel="noopener">{u["free_tagged"]}</a><button class="btn" type="button" data-share="{SITE}{paths[lang]}" data-share-title="{e(b["n"])} – {e(b["a"])} Type Beat (Prod. BeeK)" data-copied="{e(I.SRCH[lang]["copied"])}" data-gc="share-{s}">↗ {e(I.SRCH[lang]["share"])}</button></div>
       <div class="player" id="pl"><div class="ph"><div class="kicker">{u["listen_k"]}</div><p>{u["consent"]} <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn" id="play" type="button" data-gc="play-page-{s}">{u["play_yt"]}</button></div></div>
     </div>
   </div>
