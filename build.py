@@ -16,6 +16,7 @@ Runs on every push and daily via .github/workflows/pages.yml.
 import html, json, re, shutil, sys, unicodedata
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 import i18n as I
@@ -25,7 +26,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE = "https://beekbeats.de"
 TZ = ZoneInfo("Europe/Berlin")
-STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "sw.js", "icons", "dl"]
+STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "sw.js", "search.js", "icons", "dl"]
 RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
 JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
           "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
@@ -68,6 +69,27 @@ def ld(obj):
 
 # ---------- language plumbing ----------
 LANGCSS = """
+.srb{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mu);cursor:pointer;margin-right:10px;transition:.2s;padding:0}
+.srb:hover,.srb:focus-visible{color:#fff;border-color:var(--tx)}.srb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.srd{margin:9vh auto auto;width:min(640px,calc(100vw - 24px));max-height:78vh;padding:0;background:#121214;color:var(--tx);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.7);overflow:hidden;flex-direction:column}
+.srd[open]{display:flex}.srd::backdrop{background:rgba(0,0,0,.66);backdrop-filter:blur(4px)}
+.srh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.srh svg{width:19px;height:19px;stroke:var(--mu);fill:none;stroke-width:2.2;stroke-linecap:round;flex:none}
+.srh input{flex:1;min-width:0;background:none;border:0;color:var(--tx);font:inherit;font-size:1.05rem;outline:none}
+.srh input::-webkit-search-cancel-button{display:none}
+.srx{background:none;border:1px solid var(--line);color:var(--mu);border-radius:8px;font:inherit;font-size:.72rem;font-weight:700;padding:4px 8px;cursor:pointer}.srx:hover{color:#fff;border-color:var(--tx)}
+.srl{overflow-y:auto;padding:6px 8px 10px;overscroll-behavior:contain}
+.srk{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);padding:10px 10px 4px}
+.sri{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;color:var(--tx);text-decoration:none}
+.sri.on,.sri:hover{background:#1f1f23}.sri.on b{color:#fff}
+.sri img,.sri i{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#1b1b1f;display:grid;place-items:center;font-size:1.25rem;font-style:normal}
+.sri span{min-width:0;flex:1}.sri b{display:block;font-size:.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sri small{display:block;color:var(--mu);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sri em{font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-right:6px}
+.sri mark{background:none;color:var(--ac)}.sri::after{content:"→";color:var(--mu);font-weight:700;opacity:0;transition:.15s}.sri.on::after{opacity:1}
+.srn{color:var(--mu);padding:20px 12px;font-size:.9rem}
+.srf{border-top:1px solid var(--line);padding:9px 16px;font-size:.72rem;color:var(--mu)}
+@media(max-width:640px){.srb{margin-left:auto;margin-right:8px}.srb~.lang{margin-left:0!important}.srd{margin-top:10px;max-height:calc(100dvh - 20px)}.srf{display:none}}
 .acct{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mu);cursor:pointer;margin-right:10px;position:relative;transition:.2s}
 .acct:hover,.acct:focus-visible{color:#fff;border-color:var(--tx)}.acct svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .acct.on{color:#fff;border-color:var(--ac)}.acct.on::after{content:"";position:absolute;top:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:var(--ac);border:2px solid var(--bg,#0a0a0b)}
@@ -156,6 +178,80 @@ def suggest(lang, paths):
             "}\n</script>")
 
 
+SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>'
+
+
+def srch_btn(lang):
+    t = I.SRCH[lang]["btn"]
+    return (f'<button class="srb" type="button" data-search aria-label="{e(t)}" title="{e(t)} ( / )" aria-haspopup="dialog">{SEARCH_ICON}</button>')
+
+
+KW = {  # language-independent keywords (all 6 languages mixed) for the info entries of the search
+    "lic": "license licence lizenz lizenzen licencia licenza лицензия price prices preis preise kosten cost prix precio prezzo цена lease leasen "
+           "mp3 wav stems unlimited basic premium exclusive exklusiv exclusif exclusivo esclusiva эксклюзив buy kaufen acheter comprar comprare купить rights rechte streams",
+    "deal": "deal deals discount rabatt angebot sale coupon code codes gutschein promo reduction descuento sconto скидка промокод buy 2 get 1 free "
+            "bundle bulk mengenrabatt welcome25 yt10 insta10 tiktok10 offer oferta offerta",
+    "custom": "custom individuell eigener auftrag personalisiert exclusive made to order sur mesure personnalise personalizado medida misura personalizzato "
+              "на заказ produce produzieren commission anfrage request",
+    "shop": "shop store laden boutique tienda negozio магазин player cart warenkorb",
+    "links": "links social socials youtube instagram tiktok soundcloud audiomack bandlab beatstars airbit follow folgen kanal channel",
+    "kit": "free gratis kostenlos kostenloses drum kit drumkit sounds samples sample pack 808 kicks snares hihats newsletter email mail gratuit gratuito "
+           "бесплатно семплы download 25 rabatt",
+    "guide": "license guide lizenz erklart explained faq questions fragen rights rechte contract vertrag guia guida гайд вопросы",
+    "hub": "guides ratgeber tips tipps how to anleitung blog artikel articles",
+    "vote": "vote voting abstimmen beat der woche beat of the week voter votar votare голосование",
+    "acct": "login log in anmelden konto account register registrieren favorites favoriten merkliste wishlist sign in connexion sesion accedi вход аккаунт",
+    "artists": "artists artist type beats kunstler rapper artistes artistas artisti артисты",
+    "contact": "contact kontakt impressum email mail info imprint mentions legales contacto contatto контакт datenschutz privacy",
+}
+TEMPO = {"slow": "slow langsam chill lent lento медленный", "mid": "mid medium mittel moderato",
+         "fast": "fast schnell rapide rapido veloce быстрый uptempo hype"}
+
+
+def search_index(lang, live, artists, guide_path):
+    u, U, S, lp = ui(lang), I.UI[lang], I.SRCH[lang], I.PREFIX[lang]
+    strip = lambda x: re.sub(r"<[^>]+>", "", x)
+    out = []
+    for b in live:  # newest first
+        tempo = TEMPO["slow"] if b["bpm"] < 100 else TEMPO["mid"] if b["bpm"] < 140 else TEMPO["fast"]
+        w = " ".join([b["a"], b["t"], b["s"], tempo] + [I.SOUND[b["n"]][l] for l in I.LANGS[1:]] + [I.key(l, b["k"]) for l in I.LANGS])
+        out.append(dict(k="beat", t=b["n"], s=f'{b["a"]} Type Beat · {b["bpm"]} BPM · {I.key(lang, b["k"])}',
+                        u=f'{lp}/beats/{slug(b["n"])}/', i="/" + b["c"], w=w, b=b["bpm"]))
+    for a in artists:
+        mine = [b for b in live if b["a"] == a]
+        out.append(dict(k="artist", t=f"{a} Type Beats", s=nbeats(lang, len(mine)), u=f"{lp}/type-beats/{slug(a)}/",
+                        i="/" + mine[0]["c"], w=" ".join({b["t"] for b in mine})))
+    for t in sorted({b["t"] for b in live}):
+        mine = [b for b in live if b["t"] == t]
+        out.append(dict(k="style", t=t, s=nbeats(lang, len(mine)) + " · " + ", ".join(sorted({b["a"] for b in mine}))[:60],
+                        u=f"{lp}/?t={quote(t)}#beats", ic="🎚️", w=""))
+    h = lp + "/"
+    info = [("kit", strip(u["nl_menu"]).replace("📩", "").strip(), "Drum Kit · Newsletter", "https://eepurl.com/jAlXQtTiEg", "🎁"),
+            ("lic", strip(u["nav_licenses"]), "Basic $20 · Premium $40 · Unlimited $99", h + "#licenses", "📜"),
+            ("deal", strip(u["nav_deals"]), strip(U["b2g1"]) + " · Codes", h + "#deals", "🏷️"),
+            ("custom", strip(u["nav_custom"]), strip(U["custom_p"])[:70], h + "#custom", "🎛️"),
+            ("shop", strip(u["nav_shop"]), "Beat Store", h + "#shop", "🛒"),
+            ("vote", strip(U["vote_h"]), strip(U["vote_p"])[:70], h + "#vote", "🗳️"),
+            ("acct", strip(U["acc_in"]) + " / " + strip(U["acc_up"]), "♥", h + "#account", "👤"),
+            ("artists", strip(U["hub_h"]), ", ".join(artists[:4]), f"{lp}/type-beats/", "🎤"),
+            ("links", strip(u["nav_links"]), "YouTube · Instagram · TikTok · SoundCloud", h + "#links", "🔗"),
+            ("contact", S["contact"], "info@beekbeats.de", "/impressum.html", "✉️")]
+    for key, t, sub, url, ic in info:
+        out.append(dict(k="page", t=t, s=sub, u=url, ic=ic, w=KW[key]))
+    out.append(dict(k="guide", t=strip(U["g_h"]), s=strip(U["g_desc"])[:80], u=guide_path, ic="📖", w=KW["guide"]))
+    out.append(dict(k="guide", t=AR.HUB["h"][lang], s=AR.HUB["p"][lang][:80], u=f"{lp}/{AR.HUB['slug'][lang]}/", ic="📚", w=KW["hub"]))
+    for a in AR.ARTICLES:
+        out.append(dict(k="guide", t=a["h"][lang], s=a["desc"][lang][:80], u=f"{lp}/{AR.HUB['slug'][lang]}/{a['slug'][lang]}/", ic="📖",
+                        w=" ".join(a["h"][l] + " " + a["desc"][l] for l in I.LANGS)))
+    quick = [0, 1, 2] if len(live) >= 3 else list(range(len(live)))
+    nb = len(live)
+    quick += [nb + len(artists) + len({b["t"] for b in live}) + i for i in (0, 1, 2)]  # kit, licenses, deals
+    quick += [nb + i for i in range(min(3, len(artists)))]
+    labels = {k: S[k] for k in S if k.startswith("k_")}
+    labels.update(ph=S["ph"], none=S["none"], quick=S["quick"], res=S["res"], hint=S["hint"], btn=S["btn"])
+    return {"l": labels, "q": quick, "e": out}
+
+
 def burger(lang):
     return (f'<button class="burger" id="burger" type="button" aria-label="{e(I.UI[lang]["menu"])}" aria-expanded="false" '
             'aria-controls="mnav"><span></span><span></span><span></span></button>')
@@ -164,14 +260,14 @@ def burger(lang):
 def mnav(lang, home):
     u, lp = ui(lang), I.PREFIX[lang]
     h = "" if home else lp + "/"
-    items = [(u["nav_beats"], h + "#beats", ""), (u["nav_shop"], h + "#shop", ""), (u["nav_artists"], lp + "/type-beats/", ""),
+    items = [("🔎 " + I.SRCH[lang]["btn"], "#search", "search"), (u["nav_beats"], h + "#beats", ""), (u["nav_shop"], h + "#shop", ""), (u["nav_artists"], lp + "/type-beats/", ""),
              (u["nav_licenses"], h + "#licenses", ""), (u["nav_deals"], h + "#deals", ""),
              (u["nav_custom"], h + "#custom", ""), (u["nav_links"], h + "#links", ""),
              (u["g_h"], f"{lp}/{I.GUIDE[lang]}/", "sub"), ("📖 " + AR.HUB["nav"][lang], f"{lp}/{AR.HUB['slug'][lang]}/", "sub"), (u["nl_menu"], "https://eepurl.com/jAlXQtTiEg", "sub"),
              ("👤 " + u["acc_in"] + " / " + u["acc_up"], h + "#account", "acct")]
     if home:
         items += [(u["app_install"], "#app", "install"), (u["push_btn"], "#push", "push")]
-    links = "".join(f'<a href="{href}"{" class=\"sub\"" if c else ""}{" data-acct" if c == "acct" and home else ""}{" data-install" if c == "install" else ""}{" data-push" if c == "push" else ""}'
+    links = "".join(f'<a href="{href}"{" class=\"sub\"" if c and c != "search" else ""}{" data-acct" if c == "acct" and home else ""}{" data-install" if c == "install" else ""}{" data-push" if c == "push" else ""}{" data-search" if c == "search" else ""}'
                     f'{" target=\"_blank\" rel=\"noopener\"" if href.startswith("http") else ""}>{t}</a>' for t, href, c in items)
     return (f'<div class="mnav" id="mnav" hidden><nav aria-label="{e(I.UI[lang]["menu"])}">{links}</nav></div>\n<script>\n{{'
             "const b=document.getElementById('burger'),m=document.getElementById('mnav');"
@@ -311,11 +407,12 @@ def main():
                  LP=lp, JSLOC=I.JSLOCALE[lang], GUIDE_URL=guide_paths[lang],
                  GUIDES_URL=f"{lp}/{AR.HUB['slug'][lang]}/", GUIDES_NAV=AR.HUB["nav"][lang],
                  LIC_CARDS=lic_cards(lang, "https://www.beatstars.com/beekbeats/tracks"), ARTIST_SECTION=artist_section,
-                 BURGER=burger(lang), MNAV=mnav(lang, True))
+                 BURGER=burger(lang), MNAV=mnav(lang, True), SRCH=srch_btn(lang))
         home = fill(index_tpl, d)
         write(paths[lang], home)
         if lang == "en":
             sitemap.append((paths, now.date().isoformat(), "daily", "1.0"))
+        (OUT / f"search-{lang}.json").write_text(json.dumps(search_index(lang, live, artists, guide_paths[lang]), ensure_ascii=False, separators=(",", ":")))
         soc = re.search(r'<div class="soc">.*?</div>', home, re.S).group(0)
 
         def page(paths, title, desc, ld_graph, body, img=SITE + "/og.jpg", ogtype="website", scripts=""):
@@ -323,7 +420,7 @@ def main():
                 LANG=lang, TITLE=e(title), DESC=e(desc), CANON=SITE + paths[lang], HREFLANG=hreflang(paths), IMG=img,
                 OGTYPE=ogtype, LOCALE=I.LOCALE[lang], LD=ld({"@context": "https://schema.org", "@graph": ld_graph}),
                 LANGCSS=LANGCSS, HOME=lp + "/", SOC=soc, LANGSW=langsw(lang, paths), SUGGEST=suggest(lang, paths),
-                BODY=body, SCRIPTS=scripts, BURGER=burger(lang), MNAV=mnav(lang, False)))
+                BODY=body, SCRIPTS=scripts, BURGER=burger(lang), MNAV=mnav(lang, False), SRCH=srch_btn(lang)))
 
         hub = (U["hub_h"], f"{lp}/type-beats/")
 
