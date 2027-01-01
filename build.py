@@ -14,7 +14,7 @@ Release time: 18:00 Europe/Berlin on the beat's date (field "d").
 Runs on every push and daily via .github/workflows/pages.yml.
 """
 import html, json, re, shutil, sys, unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -351,8 +351,11 @@ def card(lang, b):
 def main():
     now = datetime.now(TZ)
     beats = json.loads((ROOT / "beats.json").read_text())
-    live = sorted([b for b in beats if release(b) <= now], key=release, reverse=True)
-    soon = [b for b in beats if release(b) > now]
+    # Pages for a beat are built up to 2 h before its 18:00 release: GitHub often starts the scheduled 18:05 build
+    # 30-60 min late, so the 17:05 build already creates them (the home page still unlocks beats by the clock).
+    cut = now + timedelta(hours=2)
+    live = sorted([b for b in beats if release(b) <= cut], key=release, reverse=True)
+    soon = [b for b in beats if release(b) > cut]
     artists = sorted({b["a"] for b in live}, key=lambda a: (-sum(b["a"] == a for b in live), a))
     for b in beats:
         assert b["n"] in I.SOUND, f'missing translation for {b["n"]}'
