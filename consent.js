@@ -27,9 +27,9 @@
     gtag('config', ID, { cookie_expires: 15552000, allow_google_signals: false, allow_ad_personalization_signals: false });
     const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.appendChild(s);
     // Microsoft Clarity (heatmaps/recordings; masking "balanced" = inputs hidden), consent signal required for EEA visitors
-    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments) };
+    if (typeof window.clarity !== 'function') { const q = function () { (q.q = q.q || []).push(arguments) }; window.clarity = q; }
     const c = document.createElement('script'); c.async = true; c.src = 'https://www.clarity.ms/tag/' + CLARITY; document.head.appendChild(c);
-    clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+    window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
   };
   const clearCookies = () => {
     document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^(_ga|_clck|_clsk)/.test(n)).forEach(n => {
@@ -41,7 +41,7 @@
   window.bkGA = p => {
     if (!loaded || !window.gtag) return;
     const a = String(p).split('/');
-    try { if (window.clarity && /^(buy|store|search|out-)/.test(a[0])) clarity('event', a[0] === 'buy' || a[0] === 'buy-airbit' ? 'lease_click' : a[0].replace(/^out-.*/, 'outbound_click')); } catch (e) {}
+    try { if (typeof window.clarity === 'function' && /^(buy|store|search|out-)/.test(a[0])) window.clarity('event', a[0] === 'buy' || a[0] === 'buy-airbit' ? 'lease_click' : a[0].replace(/^out-.*/, 'outbound_click')); } catch (e) {}
     if (a[0] === 'buy' || a[0] === 'buy-airbit') gtag('event', 'lease_click', { beat: a[1], source: a[2], store: a[0] === 'buy' ? 'beatstars' : 'airbit' });
     else if (a[0] === 'store') gtag('event', 'store_click', { source: a[1] });
     else if (a[0] === 'search') gtag('event', 'search', { search_term: a.slice(1).join('/') });
@@ -69,7 +69,7 @@
       const a = e.target.closest('[data-a]'); if (!a) return;
       const was = get();
       if (a.dataset.a === 'yes') { set('yes'); close(); load(); }
-      else { set('no'); close(); try { if (loaded && window.clarity) clarity('consent', false) } catch (e) {} clearCookies(); if (was === 'yes' && loaded) setTimeout(() => location.reload(), 300); }
+      else { set('no'); close(); try { if (loaded && typeof window.clarity === 'function') window.clarity('consent', false) } catch (e) {} clearCookies(); if (was === 'yes' && loaded) setTimeout(() => location.reload(), 300); }
     });
     document.body.appendChild(box);
   };
