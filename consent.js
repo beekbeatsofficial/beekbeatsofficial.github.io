@@ -56,8 +56,8 @@
     if (box || owner()) return;
     box = document.createElement('div');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cookies');
-    box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;z-index:10000;background:#121214;color:#eee;border:1px solid #2c2c30;border-radius:14px;padding:16px 18px;font:500 14px/1.45 Montserrat,system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.6)';
-    const btn = 'flex:1;min-width:120px;padding:10px 14px;border-radius:999px;font:700 14px Montserrat,system-ui,sans-serif;cursor:pointer;';
+    box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;z-index:10000;background:#121214;color:#eee;border:1px solid #2c2c30;border-radius:14px;padding:16px 18px;font:500 14px/1.45 Mont,MontFB,system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.6)';
+    const btn = 'flex:1;min-width:120px;padding:10px 14px;border-radius:999px;font:700 14px Mont,MontFB,system-ui,sans-serif;cursor:pointer;';
     box.innerHTML = '<p style="margin:0 0 12px"></p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
       '<button type="button" data-a="no" style="' + btn + 'background:#1e1e22;color:#eee;border:1px solid #3a3a40"></button>' +
       '<button type="button" data-a="yes" style="' + btn + 'background:#1e1e22;color:#eee;border:1px solid #3a3a40"></button>' +
