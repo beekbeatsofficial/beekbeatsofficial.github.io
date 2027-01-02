@@ -1,0 +1,60 @@
+# Uptime monitor for beekbeats.de
+# Runs every 30 minutes. If a check fails, the run fails and GitHub emails the account owner
+# ("Actions: failed workflows" notification). A failure only counts after a retry 2 minutes later,
+# so short hiccups don't trigger mails.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check site, pages, download, www redirect and TLS certificate
+        shell: bash
+        run: |
+          check() {
+            fail=0
+            # 1) Home page reachable and really our site
+            body=$(curl -fsSL --max-time 20 https://beekbeats.de/) || { echo "::error::Home page not reachable"; fail=1; }
+            echo "$body" | grep -q "BeeK" || { echo "::error::Home page content unexpected"; fail=1; }
+
+            # 2) Important pages / files return 200
+            for path in /beats/empty-room/ /license-guide/ /dl/vRkUDPhoom5G/ /dl/vRkUDPhoom5G/BeeK-Dark-Essentials-Vol1.zip /sitemap.xml /consent.js; do
+              code=$(curl -sI -o /dev/null -w '%{http_code}' --max-time 20 "https://beekbeats.de$path")
+              [ "$code" = "200" ] || { echo "::error::$path returned HTTP $code"; fail=1; }
+            done
+
+            # 3) www redirects to the main domain
+            loc=$(curl -sI --max-time 20 https://www.beekbeats.de/ | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
+            case "$loc" in https://beekbeats.de*) ;; *) echo "::error::www redirect wrong: '$loc'"; fail=1 ;; esac
+
+            # 4) TLS certificate valid for at least 14 more days
+            end=$(echo | openssl s_client -servername beekbeats.de -connect beekbeats.de:443 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+            if [ -z "$end" ]; then echo "::error::Could not read TLS certificate"; fail=1
+            else
+              days=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
+              echo "Certificate valid until $end ($days days)"
+              [ "$days" -ge 14 ] || { echo "::error::TLS certificate expires in $days days"; fail=1; }
+            fi
+
+            # 5) DNS still points to GitHub Pages
+            ips=$(getent ahostsv4 beekbeats.de | awk '{print $1}' | sort -u | tr '\n' ' ')
+            echo "A records: $ips"
+            echo "$ips" | grep -qE '185\.199\.(108|109|110|111)\.153' || { echo "::error::DNS no longer points to GitHub Pages: $ips"; fail=1; }
+
+            return $fail
+          }
+
+          if check; then echo "All checks passed"; exit 0; fi
+          echo "First attempt failed, retrying in 2 minutes..."
+          sleep 120
+          check || { echo "::error::beekbeats.de checks failed twice"; exit 1; }
+          echo "Recovered on retry"
