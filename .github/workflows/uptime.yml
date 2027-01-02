@@ -24,7 +24,7 @@ jobs:
             fail=0
             # 1) Home page reachable and really our site
             body=$(curl -fsSL --max-time 20 https://beekbeats.de/) || { echo "::error::Home page not reachable"; fail=1; }
-            echo "$body" | grep -q "BeeK" || { echo "::error::Home page content unexpected"; fail=1; }
+            grep -q "BeeK" <<< "$body" || { echo "::error::Home page content unexpected"; fail=1; }
 
             # 2) Important pages / files return 200
             for path in /beats/empty-room/ /license-guide/ /dl/vRkUDPhoom5G/ /dl/vRkUDPhoom5G/BeeK-Dark-Essentials-Vol1.zip /sitemap.xml /consent.js; do
@@ -48,7 +48,7 @@ jobs:
             # 5) DNS still points to GitHub Pages
             ips=$(getent ahostsv4 beekbeats.de | awk '{print $1}' | sort -u | tr '\n' ' ')
             echo "A records: $ips"
-            echo "$ips" | grep -qE '185\.199\.(108|109|110|111)\.153' || { echo "::error::DNS no longer points to GitHub Pages: $ips"; fail=1; }
+            grep -qE '185\.199\.(108|109|110|111)\.153' <<< "$ips" || { echo "::error::DNS no longer points to GitHub Pages: $ips"; fail=1; }
 
             return $fail
           }
