@@ -133,6 +133,8 @@ section{padding:110px 0}
 .panel ul{list-style:none;margin:18px 0 26px;display:grid;gap:8px}
 .panel li:before{content:"✦";color:var(--ac);margin-right:10px}
 .panel.dark{background:var(--s1)}
+.panel.kit{margin-top:22px;display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:center}.kitimg img{width:100%;height:auto;border-radius:16px;display:block}
+@media(max-width:700px){.panel.kit{grid-template-columns:1fr;padding:28px}.kitimg{max-width:240px}}
 .price{font-family:Anton,Impact;font-size:3.2rem;color:var(--ac);line-height:1}
 .price small{font-family:Mont;font-size:.85rem;color:var(--mu);margin-left:6px}
 /* deals */
@@ -367,6 +369,15 @@ body.dockon .pop{display:none}
       <h3 class="display" style="font-size:clamp(2rem,4vw,3rem)">{{try_before}}</h3>
       <p>{{free_p}}</p>
       <div style="margin-top:24px"><a class="btn" href="https://www.beatstars.com/beekbeats/tracks" target="_blank" rel="noopener">{{free_btn}}</a></div>
+    </div>
+  </div>
+  <div class="panel kit rv" id="kit">
+    <a href="/kits/dark-essentials-vol-2/" class="kitimg"><img width="600" height="600" loading="lazy" src="/kits/dark-essentials-vol-2/cover.jpg" alt="Dark Essentials Vol. 2 drum kit"></a>
+    <div>
+      <div class="kicker">{{kit_kicker}}</div>
+      <h3 class="display" style="font-size:clamp(2rem,4vw,3rem)">{{kit_h}}</h3>
+      <p>{{kit_p}}</p>
+      <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn red" href="/kits/dark-essentials-vol-2/" data-gc="kit2-home">{{kit_btn}}</a><a class="btn" href="https://eepurl.com/jAlXQtTiEg" target="_blank" rel="noopener">{{kit_free}}</a></div>
     </div>
   </div>
 </div></section>

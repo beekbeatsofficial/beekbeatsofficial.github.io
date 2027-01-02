@@ -635,6 +635,7 @@ def main():
         for l in I.LANGS:
             sm.append(f"<url><loc>{SITE}{paths[l]}</loc><lastmod>{lm}</lastmod><changefreq>{cf}</changefreq>"
                       f"<priority>{pr}</priority>{alts}</url>")
+    sm.append(f"<url><loc>{SITE}/kits/dark-essentials-vol-2/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>")
     for p in ("/impressum.html", "/datenschutz.html"):
         sm.append(f"<url><loc>{SITE}{p}</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>")
     sm.append("</urlset>")
