@@ -32,7 +32,7 @@
   document.addEventListener('click', ev => {
     const a = ev.target.closest('a[href],button'); if (!a) return;
     const h = a.getAttribute('href') || '', t = a.dataset.gc || '';
-    if (t) gc(t + (/^shop-load/.test(t) ? '/' + SRC : ''), 1);
+    if (t) gc(t + (/^(shop-load|free\/)/.test(t) ? '/' + SRC : ''), 1);
     else if (/beatstars\.com\/beat\//.test(h)) gc('buy/' + beatOf(h) + '/' + SRC, 1);
     else if (/airbit\.com/.test(h) && !/\/beekbeatsofficial\/?$/.test(h)) gc('buy-airbit/' + beatOf(h) + '/' + SRC, 1);
     else if (/beatstars\.com\/beekbeats/.test(h)) gc('store/' + SRC, 1);

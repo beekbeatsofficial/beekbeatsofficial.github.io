@@ -41,8 +41,9 @@
   window.bkGA = p => {
     if (!loaded || !window.gtag) return;
     const a = String(p).split('/');
-    try { if (typeof window.clarity === 'function' && /^(buy|store|search|out-)/.test(a[0])) window.clarity('event', a[0] === 'buy' || a[0] === 'buy-airbit' ? 'lease_click' : a[0].replace(/^out-.*/, 'outbound_click')); } catch (e) {}
-    if (a[0] === 'buy' || a[0] === 'buy-airbit') gtag('event', 'lease_click', { beat: a[1], source: a[2], store: a[0] === 'buy' ? 'beatstars' : 'airbit' });
+    try { if (typeof window.clarity === 'function' && /^(buy|free|store|search|out-)/.test(a[0])) window.clarity('event', a[0] === 'free' ? 'free_download_click' : a[0] === 'buy' || a[0] === 'buy-airbit' ? 'lease_click' : a[0].replace(/^out-.*/, 'outbound_click')); } catch (e) {}
+    if (a[0] === 'free') gtag('event', 'free_download_click', { beat: a[1], source: a[2] });
+    else if (a[0] === 'buy' || a[0] === 'buy-airbit') gtag('event', 'lease_click', { beat: a[1], source: a[2], store: a[0] === 'buy' ? 'beatstars' : 'airbit' });
     else if (a[0] === 'store') gtag('event', 'store_click', { source: a[1] });
     else if (a[0] === 'search') gtag('event', 'search', { search_term: a.slice(1).join('/') });
     else if (/^out-/.test(a[0])) gtag('event', 'outbound_click', { host: a[0].slice(4) });

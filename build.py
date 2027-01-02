@@ -334,7 +334,7 @@ def nbeats(lang, c):
 
 
 def acard(lang, a, mine):
-    imgs = "".join(f'<img loading="lazy" src="/{e(b["c"])}" alt="">' for b in mine[:4])
+    imgs = "".join(f'<img width="640" height="640" loading="lazy" src="/{e(b["c"])}" alt="">' for b in mine[:4])
     n = min(len(mine), 4)
     return (f'<a class="acard" href="{I.PREFIX[lang]}/type-beats/{slug(a)}/" style="--c:{ACOLOR.get(a, "#e14646")}">'
             f'<div class="coll n{n}">{imgs}</div><div class="al"><b>{e(a)}</b>'
@@ -343,7 +343,7 @@ def acard(lang, a, mine):
 
 def card(lang, b):
     lp = I.PREFIX[lang]
-    return (f'<a class="mc" href="{lp}/beats/{slug(b["n"])}/"><img loading="lazy" src="/{e(b["c"])}" '
+    return (f'<a class="mc" href="{lp}/beats/{slug(b["n"])}/"><img width="640" height="640" loading="lazy" src="/{e(b["c"])}" '
             f'alt="{e(b["n"])} – {e(b["a"])} type beat {e(I.UI[lang]["cover"])}"><b>{e(b["n"])}</b>'
             f'<span>{e(b["a"])} Type Beat</span><span class="lk">{b["bpm"]} BPM · {e(I.key(lang, b["k"]))}</span></a>')
 
@@ -444,13 +444,13 @@ def main():
             dt = I.date(lang, release(b))
             body = f'''  {crumbs_html(crumbs)}
   <div class="top">
-    <div class="art"><img src="/{e(b["c"])}" alt="{e(b["n"])} – {e(b["a"])} type beat {e(U["cover"])}"></div>
+    <div class="art"><img width="640" height="640" src="/{e(b["c"])}" alt="{e(b["n"])} – {e(b["a"])} type beat {e(U["cover"])}"></div>
     <div>
       <div class="kicker">{e(b["a"])} Type Beat · {u["released"]} {e(dt)}</div>
       <h1 class="display">{e(b["n"])}</h1>
       <div class="meta"><span class="pill r">{e(b["t"])}</span><span class="pill">{b["bpm"]} BPM</span><span class="pill">{e(k)}</span><span class="pill">Prod. BeeK</span></div>
       <p>{e(sound)}</p>
-      <div class="row"><a class="btn red" href="{e(b["u"])}" target="_blank" rel="noopener">{u["lease_from"]}</a><a class="btn" href="{e(b["u"])}" target="_blank" rel="noopener">{u["free_tagged"]}</a><button class="btn" type="button" data-share="{SITE}{paths[lang]}" data-share-title="{e(b["n"])} – {e(b["a"])} Type Beat (Prod. BeeK)" data-copied="{e(I.SRCH[lang]["copied"])}" data-gc="share-{s}">↗ {e(I.SRCH[lang]["share"])}</button></div>
+      <div class="row"><a class="btn red" href="{e(b["u"])}" target="_blank" rel="noopener">{u["lease_from"]}</a><a class="btn" href="{e(b["u"])}" target="_blank" rel="noopener" data-gc="free/{slug(b["n"])}">{u["free_tagged"]}</a><button class="btn" type="button" data-share="{SITE}{paths[lang]}" data-share-title="{e(b["n"])} – {e(b["a"])} Type Beat (Prod. BeeK)" data-copied="{e(I.SRCH[lang]["copied"])}" data-gc="share-{s}">↗ {e(I.SRCH[lang]["share"])}</button></div>
       <div class="player" id="pl"><div class="ph"><div class="kicker">{u["listen_k"]}</div><p>{u["consent"]} <a href="/datenschutz.html" style="text-decoration:underline">Datenschutz</a></p><button class="btn" id="play" type="button" data-gc="play-page-{s}">{u["play_yt"]}</button></div></div>
     </div>
   </div>

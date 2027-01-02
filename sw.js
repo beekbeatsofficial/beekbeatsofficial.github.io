@@ -1,7 +1,7 @@
 /* BeeKBeats service worker: offline cache for the installed app + drop notifications.
    Only registered when the site runs as an installed app or the visitor turned on the drop alert. */
-const V = 'bk-v1';
-const CORE = ['/', '/de/', '/beats.js', '/gc.js', '/account.js', '/fonts/anton.woff2', '/fonts/montserrat.woff2', '/icons/icon-192.png'];
+const V = 'bk-v2';
+const CORE = ['/', '/de/', '/beats.js', '/gc.js', '/account.js', '/fonts/anton-latin.woff2', '/fonts/mont-latin.woff2', '/icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));

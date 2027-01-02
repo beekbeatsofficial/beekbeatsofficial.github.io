@@ -77,7 +77,7 @@
     if (res && !res.length) { list.innerHTML = `<div class="srn">${esc(lab.none)}</div>`; return }
     list.innerHTML = `<div class="srk">${esc(res ? lab.res : lab.quick)}</div>` + items.map((x, i) =>
       `<a class="sri${i ? '' : ' on'}" href="${esc(x.u)}" id="sr${i}" role="option" aria-selected="${!i}"${/^https?:/.test(x.u) ? ' target="_blank" rel="noopener"' : ''}>` +
-      (x.i ? `<img src="${esc(x.i)}" alt="" loading="lazy">` : `<i aria-hidden="true">${x.ic || '•'}</i>`) +
+      (x.i ? `<img width="640" height="640" src="${esc(x.i)}" alt="" loading="lazy">` : `<i aria-hidden="true">${x.ic || '•'}</i>`) +
       `<span><b>${res ? hl(x.t, q) : esc(x.t)}</b><small><em>${esc(lab['k_' + x.k])}</em>${esc(x.s || '')}</small></span></a>`).join('');
     inp.setAttribute('aria-activedescendant', 'sr0');
   }

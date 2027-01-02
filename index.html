@@ -20,10 +20,12 @@
 <link rel="manifest" href="{{LP}}/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Ctext x='32' y='46' font-family='Impact,sans-serif' font-size='40' text-anchor='middle' fill='%23e14646'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Anton;src:url(/fonts/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Anton;src:url(/fonts/anton-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+0178,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215,U+22EE,U+25A0-25FF,U+2600-27BF,U+2B06-2B07,U+FEFF,U+FFFD;font-display:swap}
 @font-face{font-family:Anton;src:url(/fonts/oswald-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
-@font-face{font-family:Mont;src:url(/fonts/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Mont;src:url(/fonts/mont-latin.woff2) format("woff2");font-weight:400 800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+0178,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215,U+22EE,U+25A0-25FF,U+2600-27BF,U+2B06-2B07,U+FEFF,U+FFFD;font-display:swap}
+@font-face{font-family:Mont;src:url(/fonts/mont-cyr.woff2) format("woff2");font-weight:400 800;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
 :root{--bg:#0a0a0b;--s1:#121214;--s2:#1a1a1d;--line:#26262a;--tx:#f2efe9;--mu:#8e8a84;--ac:#e14646;--ac2:#ff6b6b}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -117,7 +119,7 @@ section{padding:110px 0}
 .cb .act .btn{flex:1;justify-content:center}
 .card.lock .cv img{filter:blur(14px) brightness(.45) saturate(.6);transform:scale(1.15)}
 .card.lock .cv:after{content:attr(data-drop);position:absolute;inset:0;display:grid;place-items:center;font-family:Anton,Impact;font-size:1.5rem;letter-spacing:.04em;text-align:center;padding:20px;white-space:pre-line}
-.card.lock{opacity:.85}
+.card.lock .cv{opacity:.85}
 .card.lock .cv{cursor:default}
 .more{text-align:center;margin-top:40px}
 /* custom + free */
@@ -258,9 +260,9 @@ body.dockon .pop{display:none}
 .card .cv::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 45%);opacity:0;transition:opacity .3s}
 .card:hover .cv::before{opacity:1}
 .eq{display:inline-flex;gap:3px;align-items:flex-end;height:12px;margin-right:10px;vertical-align:-1px}
-.eq i{display:block;width:3px;background:var(--ac);border-radius:1px;animation:eq 1s ease-in-out infinite}
+.eq i{display:block;width:3px;height:12px;background:var(--ac);border-radius:1px;transform-origin:bottom;transform:scaleY(.25);animation:eq 1s ease-in-out infinite;will-change:transform}
 .eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.2s}.eq i:nth-child(4){animation-delay:-.7s}
-@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 .feat .art img{transition:transform 1.2s cubic-bezier(.2,.7,0,1)}.feat .art:hover img{transform:scale(1.06)}
 .btn{transition:background .2s,border-color .2s,transform .25s cubic-bezier(.2,.7,0,1)}
 @media (prefers-reduced-motion:reduce){.hero h1 .ch,.fxi,.rv .display{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}.hero .glow,.prog{display:none}}
@@ -430,12 +432,12 @@ $('#mq').innerHTML=mqTxt+mqTxt;
 function tick(){if(soon.length&&rel(soon[0])<=now()){live=B.filter(b=>rel(b)<=now()).sort((a,b)=>rel(b)-rel(a));soon=B.filter(b=>rel(b)>now()).sort((a,b)=>rel(a)-rel(b));feat();render()}
   const n=soon.find(b=>rel(b)>now());const el=$('#next');if(!n){el.hidden=true;return}
   const ms=rel(n)-now(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3),p=v=>String(v).padStart(2,'0');
-  el.hidden=false;el.innerHTML=`<img src="/${n.c}" alt="" style="filter:blur(6px) brightness(.6)"><div><small>${T.next_drop}</small><b>${esc(n.a)} Type Beat</b></div><div class="cd">${p(h)}:${p(m)}:${p(s)}</div>`}
+  el.hidden=false;el.innerHTML=`<img width="640" height="640" src="/${n.c}" alt="" style="filter:blur(6px) brightness(.6)"><div><small>${T.next_drop}</small><b>${esc(n.a)} Type Beat</b></div><div class="cd">${p(h)}:${p(m)}:${p(s)}</div>`}
 
 
 // featured
 function feat(){const f=live[0];
-if(f){$('#feat').innerHTML=`<div class="vwrap"><div class="vinyl" id="vinyl" aria-hidden="true"><i style="background-image:url(/${f.c})"></i></div><div class="art cv" data-i="${B.indexOf(f)}"><img src="/${f.c}" alt="${esc(f.n)} ${T.cover}"><div class="play" style="opacity:1;transform:none"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div></div></div>
+if(f){$('#feat').innerHTML=`<div class="vwrap"><div class="vinyl" id="vinyl" aria-hidden="true"><i style="background-image:url(/${f.c})"></i></div><div class="art cv" data-i="${B.indexOf(f)}"><img width="640" height="640" src="/${f.c}" alt="${esc(f.n)} ${T.cover}"><div class="play" style="opacity:1;transform:none"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div></div></div>
   <div><div class="kicker"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${T.latest} · ${fmt(rel(f))}</div><h3 class="display">${esc(f.n)}</h3>
   <div class="meta"><span class="pill r">${esc(f.a)} Type Beat</span><span class="pill">${f.bpm} BPM</span><span class="pill">${esc(K(f.k))}</span><span class="pill">${esc(f.t)}</span></div>
   <p>${esc((T.sound||{})[f.n]||f.s)}</p><div class="row" style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap"><a class="btn red" href="${f.u}" target="_blank" rel="noopener">${T.lease_from}</a><button class="btn" data-i="${B.indexOf(f)}">${T.listen}</button><button class="btn fav fav-b${FAV.has(slug(f))?' on':''}" type="button" data-fav="${slug(f)}" aria-pressed="${FAV.has(slug(f))}" aria-label="${T.fav_add}: ${esc(f.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.4 4.5 6.2 4.5c2.2 0 3.7 1.2 4.6 2.6l1.2 1.7 1.2-1.7c.9-1.4 2.4-2.6 4.6-2.6 3.8 0 5.8 3.9 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></button></div></div>`}}
@@ -454,10 +456,10 @@ $('#sort').addEventListener('change',render);$('#mood').addEventListener('change
 $('#rnd').addEventListener('click',()=>{if(live.length)openB(B.indexOf(live[Math.floor(Math.random()*live.length)]))});
 
 function card(b,locked){const i=B.indexOf(b),isNew=!locked&&(now()-rel(b))<36e5*24*2;
-  return `<article class="card${locked?' lock':''}"><div class="cv" ${locked?`data-drop="${T.drops.replace('{d}',fmt(rel(b)))}"`:`data-i="${i}"`}><img loading="lazy" src="/${b.c}" alt="${locked?T.upcoming:esc(b.n)+' '+T.cover}">
+  return `<article class="card${locked?' lock':''}"><div class="cv" ${locked?`data-drop="${T.drops.replace('{d}',fmt(rel(b)))}"`:`data-i="${i}"`}><img width="640" height="640" loading="lazy" src="/${b.c}" alt="${locked?T.upcoming:esc(b.n)+' '+T.cover}">
   ${locked?'':`<span class="tag${isNew?' new':''}">${isNew?T.new:esc(b.t)}</span><button class="fav${FAV.has(slug(b))?' on':''}" type="button" data-fav="${slug(b)}" aria-pressed="${FAV.has(slug(b))}" aria-label="${T.fav_add}: ${esc(b.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.4 4.5 6.2 4.5c2.2 0 3.7 1.2 4.6 2.6l1.2 1.7 1.2-1.7c.9-1.4 2.4-2.6 4.6-2.6 3.8 0 5.8 3.9 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></button><div class="play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div>`}</div>
   <div class="cb"><h4>${locked?T.soon:`<a href="${LP}/beats/${slug(b)}/">${esc(b.n)}</a>`}</h4><div class="ty">${esc(b.a)} Type Beat</div><div class="sp">${b.bpm} BPM · ${esc(K(b.k))}</div>
-  ${locked?'':`<div class="act"><button class="btn sm" data-i="${i}">${T.play}</button><a class="btn sm red" href="${b.u}" target="_blank" rel="noopener">${T.lease20}</a></div>`}</div></article>`}
+  ${locked?'':`<div class="act"><button class="btn sm" data-i="${i}">${T.play}</button><a class="btn sm red" href="${b.u}" target="_blank" rel="noopener" aria-label="${T.lease20}: ${esc(b.n)}">${T.lease20}</a></div>`}</div></article>`}
 function render(){const q=$('#q').value.trim().toLowerCase();
   const SH=window.SHARED,m=b=>(flt=='All'||b.a==flt||(flt=='__fav'&&FAV.has(slug(b)))||(flt=='__sh'&&SH&&SH.has(slug(b))))&&(!q||[b.n,b.a,b.t,b.k,b.s].join(' ').toLowerCase().includes(q));
   const st=$('#mood').value,so=$('#sort').value,m2=b=>m(b)&&(!st||b.t==st);
@@ -514,11 +516,11 @@ $('#dkx').onclick=()=>{try{YTP&&YTP.stopVideo()}catch(e){};dock.hidden=true;docu
 {const wk=(()=>{const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+String(Math.ceil(((t-y)/864e5+1)/7)).padStart(2,'0')})();
  let voted=null;try{const v=JSON.parse(localStorage.vote||'null');if(v&&v.w===wk)voted=v.s}catch(e){}
  const opts=live.slice(0,6);
- const draw=()=>{$('#votes').innerHTML=opts.map(b=>{const s=slug(b),me=voted===s;return `<div class="vc${me?' me':''}"><button class="vcv" type="button" data-i="${B.indexOf(b)}" aria-label="${T.play.replace('▶ ','')} ${esc(b.n)}"><img loading="lazy" src="/${b.c}" alt=""><span class="vpl">${PLAY}</span></button><b>${esc(b.n)}</b><span>${esc(b.a)} Type Beat</span><button class="btn sm${me?' red':''}" type="button" data-vote="${s}"${voted?' disabled':''}>${me?T.vote_done:T.vote_btn}</button></div>`}).join('');$('#vthx').hidden=!voted};
+ const draw=()=>{$('#votes').innerHTML=opts.map(b=>{const s=slug(b),me=voted===s;return `<div class="vc${me?' me':''}"><button class="vcv" type="button" data-i="${B.indexOf(b)}" aria-label="${T.play.replace('▶ ','')} ${esc(b.n)}"><img width="640" height="640" loading="lazy" src="/${b.c}" alt=""><span class="vpl">${PLAY}</span></button><b>${esc(b.n)}</b><span>${esc(b.a)} Type Beat</span><button class="btn sm${me?' red':''}" type="button" data-vote="${s}"${voted?' disabled':''}>${me?T.vote_done:T.vote_btn}</button></div>`}).join('');$('#vthx').hidden=!voted};
  draw();
  document.addEventListener('click',e=>{const v=e.target.closest('[data-vote]');if(!v||voted)return;voted=v.dataset.vote;try{localStorage.vote=JSON.stringify({w:wk,s:voted})}catch(x){};window.gcEvent?.('vote-'+wk+'-'+voted,1);window.BKVOTE?.(wk,voted);draw()});
  const W=window.POTW,wb=W&&B.find(b=>slug(b)===W.slug&&rel(b)<=now());
- if(wb){const el=$('#winner');el.hidden=false;el.innerHTML=`<img src="/${wb.c}" alt=""><div><div class="kicker">🏆 ${T.vote_winner}</div><b>${esc(wb.n)}</b><span>${esc(wb.a)} Type Beat</span></div><button class="btn sm red" type="button" data-i="${B.indexOf(wb)}">${T.play}</button>`}
+ if(wb){const el=$('#winner');el.hidden=false;el.innerHTML=`<img width="640" height="640" src="/${wb.c}" alt=""><div><div class="kicker">🏆 ${T.vote_winner}</div><b>${esc(wb.n)}</b><span>${esc(wb.a)} Type Beat</span></div><button class="btn sm red" type="button" data-i="${B.indexOf(wb)}">${T.play}</button>`}
  if(opts.length<2)$('#vote').hidden=true}
 
 // ---- BeatStars store (2-click) ----
