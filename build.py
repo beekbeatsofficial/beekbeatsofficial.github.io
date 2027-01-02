@@ -26,7 +26,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE = "https://beekbeats.de"
 TZ = ZoneInfo("Europe/Berlin")
-STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "consent.js", "sw.js", "search.js", "icons", "dl", "1a052b191303d8e165ad68b44124e227.txt"]
+STATIC = ["impressum.html", "datenschutz.html", "legal.css", "hero.jpg", "og.jpg", "CNAME", "fonts", "covers", "account.js", "gc.js", "consent.js", "sw.js", "search.js", "icons", "dl", "kits", "1a052b191303d8e165ad68b44124e227.txt"]
 RAW = {"a2", "a5", "nl_p", "deal_line"}  # UI keys that contain HTML on purpose
 JSKEYS = ["leases_from", "b2g1", "mq_b4", "mq_codes", "mq_daily", "next_drop", "cover", "latest", "lease_from", "listen",
           "drops", "upcoming", "new", "soon", "play", "lease20", "none", "count", "l_store", "l_store2", "l_yt", "l_free",
