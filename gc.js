@@ -16,7 +16,7 @@
   };
   if (location.hash === '#nocount') toggle(); else { try { off = localStorage.getItem('nocount') === '1' } catch (x) {} }
   addEventListener('hashchange', () => { if (location.hash === '#nocount') toggle() });
-  const gc = (p, e) => { try { if (location.hostname !== 'beekbeats.de' || off) return; const q = new URLSearchParams({ p, rnd: Math.random().toString(36).slice(2) }); if (e) q.set('e', 'true'); else if (document.referrer) q.set('r', document.referrer); new Image().src = 'https://beekbeats.goatcounter.com/count?' + q } catch (x) {} };
+  const gc = (p, e) => { try { if (e && window.bkGA) window.bkGA(p); if (location.hostname !== 'beekbeats.de' || off) return; const q = new URLSearchParams({ p, rnd: Math.random().toString(36).slice(2) }); if (e) q.set('e', 'true'); else if (document.referrer) q.set('r', document.referrer); new Image().src = 'https://beekbeats.goatcounter.com/count?' + q } catch (x) {} };
   const SRC = (() => {
     const s = new URLSearchParams(location.search).get('s'); if (s && /^[a-z0-9]{1,12}$/.test(s)) return s;
     let h = ''; try { h = new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\./, '') } catch (e) { return 'direct' }

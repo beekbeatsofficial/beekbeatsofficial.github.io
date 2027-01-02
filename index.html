@@ -385,7 +385,7 @@ body.dockon .pop{display:none}
 
 <footer><div class="wrap">
   <div>© <span id="yr"></span> BeeKBeats · Prod. BeeK</div>
-  <div style="display:flex;gap:22px"><a href="{{GUIDES_URL}}">{{GUIDES_NAV}}</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="https://linktr.ee/BeeKBeats" target="_blank" rel="noopener">Linktree</a></div>
+  <div style="display:flex;gap:22px"><a href="{{GUIDES_URL}}">{{GUIDES_NAV}}</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="#" data-consent-open>Cookies</a><a href="https://linktr.ee/BeeKBeats" target="_blank" rel="noopener">Linktree</a></div>
 </div></footer>
 
 <div class="md" id="md"><button class="x" id="mx" aria-label="{{close}}">×</button><div class="mdb"><div class="vid" id="vid"></div><div class="mdf" id="mdf"></div></div></div>
@@ -573,6 +573,7 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 }
 </script>
 <script src="/gc.js"></script>
+<script src="/consent.js" defer></script>
 <script src="/account.js" defer></script>
 <script src="/search.js" defer></script>
 </body>
